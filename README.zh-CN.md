@@ -28,6 +28,7 @@
 | ↕️ | **可排序表格** | 给 `<table>` 加 `class="sortable"`，点击或回车切换升降序；识别 `1,200`、`30%`、`12×`，中文用 `localeCompare` 排序。 |
 | 📋 | **复制为 Markdown** | 一键把页面内容导出为 Markdown 到剪贴板。 |
 | 🧩 | **代码块工具条** | 每个 `pre > code` 自带换行、复制按钮。 |
+| | **Git 证据** | 从指定提交摘录源码、核对正文的 `路径:行号`，展示两个提交之间的真实差异。[草稿写法与命令](references/git-evidence.md)。 |
 | 🔽 | **细节默认收起** | 结论和关键数字保持可见；原因链、证据、日志放进默认收起的 `<details>`。 |
 | 🔤 | **异步网络字体，离线回退** | 异步加载 Google Fonts（IBM Plex、Newsreader、Noto Serif SC），不阻塞首屏；离线时 `--font-serif`、`--font-sans`、`--font-mono` 回退到本机系统字体。 |
 
@@ -130,6 +131,7 @@ show-me-html/
 │   ├── skeleton.html           # 视觉底板：CSS，主题 / 目录 / 排序 / 复制脚本
 │   └── example-claude-code-review.html  # 示例成品（不是模板）
 ├── scripts/
+│   ├── evidence.py             # 从 Git 提交取源码、核对引用、展示差异
 │   └── shoot.py                # 截图（整页或按元素，2×）+ 溢出检查；只依赖标准库和 Chrome
 ├── references/                 # 上游文档；patterns.md 和 components.md 有本地补充
 │   ├── components.md           # 底板现成组件的类名清单

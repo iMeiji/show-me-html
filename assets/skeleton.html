@@ -1419,6 +1419,19 @@ pre > code {
   overflow-x: auto;
   font-family: var(--font-mono);
 }
+.smh-evidence-src { overflow-wrap: anywhere; }
+.smh-excerpt > [data-line]::before {
+  content: attr(data-line);
+  display: inline-block;
+  min-width: 4ch;
+  margin-inline-end: 1ch;
+  color: var(--color-muted-foreground);
+  text-align: end;
+  user-select: none;
+}
+.smh-diff-add { color: var(--tone-ink); background: var(--tone-surface); }
+.smh-diff-del { color: var(--color-destructive); text-decoration: none; }
+.smh-diff-hunk { font-weight: 700; }
 /* ── 代码工具条：换行 / 复制。骨架 JS 注入，平时隐藏，hover 或键盘焦点进入时出现；
      无 hover 的触屏设备常显。参考 VitePress / Expressive Code 的做法：按钮压在右上角，不占正文宽度。 */
 pre[data-wrap="on"] {
@@ -3206,7 +3219,7 @@ Caused by: java.io.IOException: Permission denied</code></pre>
       setTimeout(function () {
         copy.textContent = "复制";
       }, 1600);
-      copyText(code.textContent.replace(/\n$/, ""));
+      copyText(code.closest(".smh-evidence") ? code.textContent : code.textContent.replace(/\n$/, ""));
     });
     bar.appendChild(wrap);
     bar.appendChild(copy);
@@ -3455,13 +3468,15 @@ Caused by: java.io.IOException: Permission denied</code></pre>
         var code = n.querySelector("code");
         var lang =
           (code && (code.className.match(/language-([\w+-]+)/) || [])[1]) || "";
-        out +=
-          "```" +
-          lang +
-          "\n" +
-          /* 取 code 的文本而不是 pre 的：pre 里还有骨架注入的工具条 */
-          ((code || n).textContent || "").replace(/\n+$/, "") +
-          "\n```\n\n";
+        // Git evidence stores the requested logical lines, including any final blank line.
+        var raw = (code || n).textContent || "";
+        if (!(code && code.closest(".smh-evidence"))) raw = raw.replace(/\n+$/, "");
+        if (code && code.classList.contains("smh-diff")) lang = "diff";
+        var fence = "```";
+        (raw.match(/`{3,}/g) || []).forEach(function (run) {
+          if (run.length >= fence.length) fence = run + "`";
+        });
+        out += fence + lang + "\n" + raw + "\n" + fence + "\n\n";
       } else if (t === "TABLE") {
         out += table(n) + "\n";
       } else if (t === "MATH") {
@@ -3523,7 +3538,9 @@ Caused by: java.io.IOException: Permission denied</code></pre>
       document.body;
     outline = 1;
     var md = block(root, 0)
-      .replace(/\n{3,}/g, "\n\n")
+      .replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1$|\n{3,}/gm, function (part) {
+        return part[0] === "\n" ? "\n\n" : part;
+      })
       .trim();
     var title = document.title;
     /* 正文里只要有一级标题就不再拼 <title>：否则 eyebrow 段落排在 h1 前时，

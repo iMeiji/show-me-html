@@ -28,6 +28,7 @@ English · [简体中文](README.zh-CN.md)
 | ↕️ | **Sortable tables** | Add `class="sortable"` to a `<table>`; click or press Enter on a header. Understands `1,200`, `30%`, `12×`, and sorts Chinese with `localeCompare`. |
 | 📋 | **Copy as Markdown** | One click exports the page content to Markdown on the clipboard. |
 | 🧩 | **Code block toolbar** | Wrap / copy buttons on every `pre > code`. |
+| | **Git evidence** | Embed source lines from a pinned commit, validate inline `path:line` references, and show a real unified diff between two commits. [Draft syntax and commands](references/git-evidence.md). |
 | 🔽 | **Details collapsed by default** | Conclusions and key numbers stay visible; reasoning, evidence, and logs go into closed `<details>`. |
 | 🔤 | **Async web fonts, offline fallback** | Google Fonts (IBM Plex, Newsreader, Noto Serif SC) load asynchronously without blocking first paint; offline, `--font-serif`, `--font-sans`, `--font-mono` fall back to system fonts. |
 
@@ -130,6 +131,7 @@ show-me-html/
 │   ├── skeleton.html           # Visual base: CSS, theme / TOC / sort / copy scripts
 │   └── example-claude-code-review.html  # Sample output (not a template)
 ├── scripts/
+│   ├── evidence.py             # Resolve excerpts, citations and diffs from Git commits
 │   └── shoot.py                # Screenshots (full page or per element, 2×) + overflow check; stdlib + Chrome only
 ├── references/                 # Upstream docs; local additions in patterns.md and components.md
 │   ├── components.md           # Class list of the skeleton's ready-made components

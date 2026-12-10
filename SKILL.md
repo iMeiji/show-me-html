@@ -102,6 +102,7 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 - **卡片不套框，长证据统一收起。** 并排卡片（`.ev-grid`）只放标题、可信度标签和结论，卡片里不写“依据”行；不要在卡片里再放折叠块或带边框的子框（不要卡片套卡片）。完整证据、边界和来源统一放在卡片组下方一个默认收起的“证据与边界”折叠块里，该区块不重复卡片已写的内容，每张卡都要有对应条目；不做悬停显示（触屏、键盘和打印都看不到）。
 - **文件名带日期。** 输出文件命名为 `<描述性短名>-YYYY-MM-DD.html`。短名用小写英文加连字符，概括主题，例如 `profilingmanager-anr-eval-2026-11-04.html`。日期取生成当天的本地日期；报告覆盖一段时间也用生成日期，不用区间。同一天重名时加 `-2`、`-3` 等后缀，不覆盖已有文件。
 - **收尾自检。** 交付前运行 `python3 scripts/shoot.py <page>.html --matrix`（脚本在本 skill 目录下）。它截亮色、暗色、390px 手机、打印四张 2× 图，并列出溢出：`spill`（内容超出容器）、`clipped`（被裁掉）、`offpage`（超出视口）、`svg-shrunk`（SVG 在手机上缩到 60% 以下，字读不清）、`nested`（卡片里放了折叠块）。报告为 none 才算过；`svg-shrunk` 用 `.fig-scroll` 包住或另画窄版。再看手机图：正文左右都有边距，折叠块展开后文字不贴边，亮色背景是底板的暖灰纸色。
+- **Git 证据。** 评审或故障报告要摘录源码、核对 `路径:行号` 或展示提交差异时，按 `references/git-evidence.md` 在 HTML 草稿中标记证据，用 `scripts/evidence.py` 生成固定提交的报告，再对成品做截图自检。逐条核对引用的原文是否支持结论。
 - **截图配图。** 要把图放进文档时，用 `scripts/shoot.py <page>.html --select '#board' '#ranking figure'` 按元素截图，加 `--theme dark` 或 `--width 390` 换主题和宽度。输出目录默认是 `$TMPDIR/show-me-html-shots/<页面名>/`，可用 `--out` 改。脚本自动查找 Chrome，找不到时设置 `CHROME=/path/to/chrome`。
 - **自包含。** 字体由底板从 Google Fonts 异步加载，取不到时回退到系统字体栈（`--font-serif`、`--font-sans`、`--font-mono`），离线也能正常阅读；除此之外不引用其他 CDN、外部脚本或图片。图表可以用内联 SVG/CSS，并按第 13 条在最终说明里写明理由。
 - **第 13 条的例外：截图进文档或要离线时用 CSS/SVG。** 页面要截成图片放进飞书等文档，或用户要求离线可用时，横条、堆叠条、因果图优先用底板的 `.smh-bars`、`.smh-stack`、`.f-*`，不引入 ECharts。原因是 ECharts 要从 CDN 加载，离线时画不出来；它的动画和悬停交互在截图里也看不到。在最终说明里写一句理由，例如「要截图放进飞书，用 CSS 条形图」。数据点多、需要缩放或要悬停看数值的图，仍然用 ECharts。
