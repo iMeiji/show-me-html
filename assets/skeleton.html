@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>[报告标题｜一句话结论]</title>
+    <title>报告阅读底板</title>
     <!-- 网络字体：异步加载（media="print"，onload 后换成 all），不阻塞首屏；
          无 JS 时由 <noscript> 兜底。离线或被拦截时自动回退到下方 --font-serif /
          --font-sans / --font-mono 的系统字体栈（字体栈未改动，别删短）。 -->
@@ -52,16 +52,17 @@
     "Microsoft YaHei", ui-monospace, monospace;
 
   /* ── Design tokens · 原语层 ─────────────────────────────────────
-     只有这一层允许字面色值。深色主题只重定义 --ink / --paper，
-     其余所有角色色都由下面的派生层用 color-mix 从两极算出。
-     换主题 = 换两极；换品牌 = 换 --hero。 */
-  --ink: #1c1c1a;
+     纸墨派生阅读层级，校注色用于定位与强调；危险独立于品牌色。 */
+  --ink: #192b28;
   --paper: #f0efeb;
-  --hero: #f5572f; /* 唯一落点：焦点环、关键连线、图表主角、危险 */
+  --hero: #34816f;
+  --danger-ink: #96382c;
+  --danger-fill: #f6e6df;
+  --danger-on: #fff;
   /* 反色用的两极镜像：暗卡把它们接到自己的 --ink / --paper 上 */
   --ink-rev: var(--paper);
   --paper-rev: var(--ink);
-  --tone-clay: var(--hero);
+  --tone-clay: #ca7861; /* 5.18:1 against --ink-fixed on labeled stack segments */
   --tone-fig: #b75d82;
   --tone-sky: #4e8ccf;
   --tone-cactus: #5c9d91;
@@ -102,13 +103,12 @@
   --muted-foreground: var(--ink-65);
   --accent: var(--ink-14);
   --accent-foreground: var(--ink);
-  --destructive: var(--hero);
-  /* 纸色字压在主角色上只有 2.9:1；固定深墨两种主题都是 5.2:1 */
-  --destructive-foreground: var(--ink-fixed);
+  --destructive: var(--danger-ink);
+  --destructive-foreground: var(--danger-on);
   --border: var(--ink-14);
   --input: var(--ink-30);
   --ring: var(--hero);
-  /* 主角色写字：纯 --hero 在亮色卡面上只有 2.7:1，掺四成墨后亮 5.3:1、暗 7.5:1；图形仍用 --hero */
+  /* 着色文字掺墨，焦点环和图形保留纯强调色。 */
   --hero-text: color-mix(in oklab, var(--hero) 60%, var(--ink));
   --link-accent: var(--hero-text); /* 原为主角色掺三成墨，卡面上只有 4.4:1 */
   --ink-fixed: #1c1c1a;
@@ -153,7 +153,7 @@
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1.5rem;
-  --page: 60rem;
+  --page: 52rem;
   --gutter: clamp(1rem, 3vw, 2rem);
   --toc-w: 13rem;
   --toc-gap: 3rem;
@@ -173,8 +173,12 @@
 html.dark,
 .dark {
   color-scheme: dark;
-  --ink: #f0efeb;
+  --ink: #e2ede5;
   --paper: #1c1c1a;
+  --hero: #8ecfbd;
+  --danger-ink: #ffb8aa;
+  --danger-fill: #482e2a;
+  --danger-on: #30140f;
   --shadow-raised: 0 1px 1px rgb(0 0 0 / 0.18), 0 12px 32px rgb(0 0 0 / 0.2);
 }
 
@@ -1420,11 +1424,23 @@ pre > code {
   font-family: var(--font-mono);
 }
 .smh-evidence-src { overflow-wrap: anywhere; }
+/* Raw newlines stay in the DOM for copy/export. Each source line occupies one grid row. */
+.smh-excerpt:has(> [data-line]) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1.25ch;
+  white-space: normal;
+}
+.smh-excerpt > [data-line] {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  white-space: pre;
+}
+pre[data-wrap="on"] .smh-excerpt > [data-line] { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { .smh-excerpt > [data-line] { white-space: pre-wrap; overflow-wrap: anywhere; } }
 .smh-excerpt > [data-line]::before {
   content: attr(data-line);
-  display: inline-block;
-  min-width: 4ch;
-  margin-inline-end: 1ch;
   color: var(--color-muted-foreground);
   text-align: end;
   user-select: none;
@@ -1458,9 +1474,9 @@ pre[data-wrap="on"] {
   color: var(--color-muted-foreground);
 }
 .code-tools .btn[aria-pressed="true"] {
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  border-color: var(--color-primary);
+  background: var(--color-secondary);
+  color: var(--color-foreground);
+  border-color: var(--ink-30);
 }
 pre:hover .code-tools,
 pre:focus-within .code-tools {
@@ -2788,9 +2804,190 @@ body[data-recipe="share-card"] {
 }
 .smh-facts{margin:.5rem 0;padding-left:1.1rem;font-size:.92em}.smh-facts li{margin:.2rem 0}.smh-cause{font-size:.92em;line-height:1.7;opacity:.92;border-left:2px solid currentColor;padding-left:.7rem;margin-top:.6rem}.card code{word-break:break-all}
 </style>
-    <style>
-      :root { --page: 46rem; }
-      
+    <style data-show-me="reading">
+/* Reading desk: a quiet folio for prose, broad working space for records and paired evidence. */
+body:has(#doc[data-reading="verify"]) { --page: 62rem; }
+body:has(#doc[data-reading="explain"]) { --page: 48rem; }
+body:has(#doc[data-reading="lookup"]) { --page: 68rem; }
+body:has(#doc[data-reading="compare"]) { --page: 62rem; }
+#doc[data-reading] h2 { font: 600 1.35rem/1.35 var(--font-sans); letter-spacing: -.015em; margin-block-end: .95rem; }
+/* Editorial tables across all reading modes: flush with text, hairline rules, readable row headers. */
+#doc[data-reading] .table-container { border: 0; border-radius: 0; background: transparent; }
+#doc[data-reading] .table caption {
+  text-align: start; color: var(--color-muted-foreground); font: 500 .82rem/1.5 var(--font-sans);
+  padding-block: .5rem; border-block: 1px solid var(--color-border);
+}
+#doc[data-reading] .table :is(td,th):first-child { padding-inline-start: 0; }
+#doc[data-reading] .table :is(td,th):last-child { padding-inline-end: 0; }
+#doc[data-reading] .table thead th { border-block-start: 1px solid var(--color-border); border-block-end: 1px solid var(--color-border); }
+#doc[data-reading] .table:has(> caption) thead th { border-block-start: 0; }
+#doc[data-reading] .table tbody tr:last-child > * { border-block-end: 1px solid var(--color-border); }
+#doc[data-reading] .table tbody th { color: var(--color-foreground); font: 500 .875rem/1.6 var(--font-sans); }
+.table-numeric tr > :not(:first-child), .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+/* Independent questions share a row only when both have room. DOM order is also print order. */
+.reading-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.75rem; margin-block: 2rem; align-items: stretch; }
+.reading-grid > section { min-width: 0; display: flex; flex-direction: column; border-block-start: 1px solid var(--color-border); padding-block-start: 1rem; }
+.reading-grid > section > * + * { margin-block-start: .85rem; }
+.reading-grid > section > :is(.src, footer):last-child { margin-block-start: auto; padding-block-start: .85rem; }
+.reading-grid h2 { font: 600 1.25rem/1.35 var(--font-sans); margin-block-end: .65rem; }
+/* Each section supplies a heading, optional finding, table and source, in reading order. */
+.reading-grid[data-align="tables"] { row-gap: .8rem; }
+.reading-grid[data-align="tables"] > section {
+  display: grid; grid-template-rows: subgrid; grid-row: span 4;
+  align-self: stretch; align-items: start;
+}
+.reading-grid[data-align="tables"]:not(:has(> section > :nth-child(4))) > section { grid-row: span 3; }
+.reading-grid[data-align="tables"] > section > * { min-width: 0; margin-block: 0; padding-block-start: 0; }
+.reading-grid[data-align="tables"] .table-numeric { table-layout: fixed; }
+.reading-grid[data-align="tables"] .table-numeric :is(th, td) { overflow-wrap: anywhere; word-break: normal; }
+.reading-grid[data-align="tables"] .table-numeric thead th { text-wrap: balance; word-break: keep-all; }
+.reading-grid[data-align="tables"] .table-numeric thead th:first-child { width: 38%; }
+@media (max-width: 48rem) {
+  .reading-grid > section > :is(.src, footer):last-child { margin-block-start: .85rem; padding-block-start: 0; }
+  .reading-grid[data-align="tables"] .table-numeric { table-layout: auto; }
+  .reading-grid[data-align="tables"] .table-numeric thead th:first-child { width: auto; }
+}
+@media print {
+  .reading-grid > section, .reading-grid[data-align="tables"] > section { display: block; }
+  .reading-grid[data-align="tables"] > section > * + * { margin-block-start: .6rem; }
+}
+.table[data-shared-scale] { width: 100%; table-layout: fixed; }
+.table[data-shared-scale] th:first-child { width: 40%; }
+.table[data-shared-scale] :is(th, td) { overflow-wrap: anywhere; }
+.table[data-shared-scale] td { font-variant-numeric: tabular-nums; }
+.table[data-shared-scale] progress { display: block; margin-block-start: .3rem; height: .36rem; }
+.table[data-shared-scale] td:not(:last-child) progress::-webkit-progress-value { background: var(--ink-45); }
+.table[data-shared-scale] td:not(:last-child) progress::-moz-progress-bar { background: var(--ink-45); }
+.table[data-shared-scale] td:last-child progress::-webkit-progress-value { background: var(--hero); }
+.table[data-shared-scale] td:last-child progress::-moz-progress-bar { background: var(--hero); }
+/* Equal grid tracks within a plot: one CSS pixel length represents the same value in every panel. */
+.smh-panel-view { padding-block: .25rem; overflow-wrap: anywhere; }
+.smh-panel-toolbar { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--color-muted-foreground); font: 500 .8rem/1.5 var(--font-sans); }
+.smh-panel-caption { margin-block: .55rem .25rem; color: var(--color-foreground); font: 600 .95rem/1.45 var(--font-sans); }
+.smh-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.15rem; margin-block-start: .65rem; }
+@media screen and (min-width: 32rem) and (max-width: 55.99rem) {
+  .smh-panel-grid[data-panels="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 56rem) {
+  .smh-panel-grid[data-panels="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+}
+.smh-panel-grid > div { min-width: 0; border-block-start: 1px solid var(--color-border); padding-block-start: .7rem; break-inside: avoid; }
+.smh-panel-grid > div > strong { display: block; font: 600 .92rem/1.4 var(--font-sans); color: var(--color-foreground); }
+.smh-panel-mark { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .6rem; align-items: baseline; margin-block-start: .55rem; font: .82rem/1.4 var(--font-sans); color: var(--color-muted-foreground); }
+.smh-panel-mark b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-muted-foreground); }
+.smh-panel-mark progress { grid-column: 1 / -1; display: block; height: .48rem; border-radius: 0 .2rem .2rem 0; }
+.smh-panel-mark progress::-webkit-progress-value { background: var(--ink-45); }
+.smh-panel-mark progress::-moz-progress-bar { background: var(--ink-45); }
+.smh-panel-mark:nth-of-type(2) progress::-webkit-progress-value { background: var(--ink-70); }
+.smh-panel-mark:nth-of-type(2) progress::-moz-progress-bar { background: var(--ink-70); }
+.smh-panel-mark:last-of-type { color: var(--color-foreground); }
+.smh-panel-mark:last-of-type b { font-weight: 600; color: var(--color-foreground); }
+.smh-panel-mark:last-of-type progress::-webkit-progress-value { background: var(--hero); }
+.smh-panel-mark:last-of-type progress::-moz-progress-bar { background: var(--hero); }
+/* Single-series panels share one left baseline instead of stretching into wide side-by-side cards. */
+.smh-panel-view[data-series-count="1"]:not([data-table-view]) { max-inline-size: 38rem; }
+.smh-panel-view[data-series-count="1"] .smh-panel-grid {
+  grid-template-columns: minmax(0, 1fr); gap: .55rem;
+  border-block: 1px solid var(--color-border); padding-block: .75rem;
+}
+.smh-panel-view[data-series-count="1"] .smh-panel-grid > div {
+  display: grid; grid-template-columns: minmax(6.5rem, 10rem) minmax(0, 1fr) minmax(3.5rem, auto);
+  align-items: center; gap: .3rem .85rem; border-block-start: 0; padding-block-start: 0;
+}
+.smh-panel-view[data-series-count="1"] .smh-panel-grid > div > strong { font-weight: 500; font-size: .875rem; }
+.smh-panel-view[data-series-count="1"] .smh-panel-mark { display: contents; }
+.smh-panel-view[data-series-count="1"] .smh-panel-mark > span { display: none; }
+.smh-panel-view[data-series-count="1"] .smh-panel-mark > progress { grid-column: auto; order: 1; height: .52rem; }
+.smh-panel-view[data-series-count="1"] .smh-panel-mark > b { order: 2; text-align: end; }
+@media (max-width: 32rem) {
+  .smh-panel-view[data-series-count="1"] .smh-panel-grid > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .smh-panel-view[data-series-count="1"] .smh-panel-mark > progress { grid-column: 1 / -1; order: 2; }
+  .smh-panel-view[data-series-count="1"] .smh-panel-mark > b { order: 1; }
+}
+.smh-panel-view:not([data-table-view]) + table, .smh-panel-view[data-table-view] .smh-panel-plot { display: none; }
+@media print {
+  .smh-panel-toolbar button { display: none; }
+  .smh-panel-view:not([data-series-count="1"]) .smh-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { .reading-grid { display: block; } .reading-grid > section + section { margin-block-start: 1.5rem; } }
+body:not([data-recipe]) #doc:not([data-reading]) > section:first-child > h1,
+#doc[data-reading] > section:first-child > h1 {
+  max-inline-size: 27ch; font: 650 clamp(2rem, 4vw, 3.3rem)/1.17 var(--font-sans);
+  letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+body:not([data-recipe]) #doc > section:first-child > .lede {
+  max-inline-size: 38em; margin-block-start: .9rem; color: var(--ink-70);
+  font: 500 clamp(1.04rem, 1.8vw, 1.24rem)/1.65 var(--font-serif);
+}
+#doc[data-reading="lookup"] > section:first-child > h1 { font-size: clamp(1.85rem, 3vw, 2.65rem); }
+#doc[data-reading="lookup"] > section + section { margin-block-start: 1.8rem; }
+.reading-pair { display: grid; grid-template-columns: minmax(13rem,.72fr) minmax(0,1.4fr); gap: 1.5rem; align-items: start; }
+.reading-pair > * { min-width: 0; margin-block-start: 0; }
+.reading-pair h2 { font: 600 1.25rem/1.35 var(--font-sans); margin-block: 0 .5rem; }
+.reading-pair > header { grid-column: 1 / -1; }
+.reading-pair > header > :last-child { margin-block-end: 0; }
+.reading-pair:has(> header) { row-gap: .9rem; }
+/* A sample and its source share both the starting line and the row for provenance. */
+@media screen and (min-width: 48.01rem) {
+  .reading-pair[data-align="samples"] > div {
+    display: grid; grid-template-rows: subgrid; grid-row: span 2; align-self: stretch; align-items: start;
+  }
+  .reading-pair[data-align="samples"] > div > * { margin-block: 0; }
+  .reading-pair[data-align="samples"] > div > figure {
+    align-self: stretch; display: grid; grid-template-rows: auto 1fr;
+  }
+}
+.reading-sample { margin: 0; }
+.reading-sample .line-label { color: var(--color-muted-foreground); user-select: none; }
+.reading-sample mark {
+  display: inline-block; min-inline-size: 100%; margin-inline: -.35rem; padding-inline: .35rem; border-radius: .2rem;
+  background: var(--tone-surface, color-mix(in oklab, var(--hero) 18%, transparent));
+  color: var(--tone-ink, var(--color-foreground));
+  box-shadow: inset 2px 0 0 var(--tone, var(--hero));
+  text-decoration: none;
+}
+.reading-note { max-width: 65ch; padding-inline-start: .85rem; border-inline-start: 2px solid var(--hero); color: var(--ink-70); }
+@media(max-width: 48rem) { .reading-pair { grid-template-columns: minmax(0,1fr); gap: .75rem; } }
+.page-chrome .chrome-title::before { content: ''; display: inline-block; width: .6rem; height: .8rem; margin-inline-end: .55rem; vertical-align: -.08em; border-inline: 2px solid var(--hero-text); transform: skewY(-16deg); }
+.skip-reading { position: fixed; z-index: 50; inset: .35rem auto auto 1rem; transform: translateY(-160%); padding: .4rem .8rem; background: var(--paper); }
+.skip-reading:focus { transform: none; }
+.toc-jump { display: none; }
+@media (pointer: coarse) { .smh-evidence .code-tools .btn, .row-finder input { min-height: 2.75rem; } }
+@media screen {
+  .has-toc:not(.toc-side) .toc-jump { display: inline-flex; align-items: center; flex: none; white-space: nowrap; position: relative; color: var(--hero-text); font-weight: 600; font-size: .82rem; padding-inline: .5rem; min-height: 2.75rem; }
+  .toc-jump select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .toc-jump:focus-within { outline: 2px solid var(--color-ring); outline-offset: -2px; }
+  tr[data-find-miss] { display: none; }
+}
+.row-finder { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; font-size: .875rem; }
+.row-finder label { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; font-weight: 600; }
+.row-finder input { background: var(--color-background); border: 1px solid var(--color-input); border-radius: .35rem; padding: .5rem .65rem; width: min(14rem, 100%); }
+.row-finder output { color: var(--color-muted-foreground); font-variant-numeric: tabular-nums; }
+.row-finder + .table-container { margin-block-start: .65rem; }
+@media screen { table[data-find-rows] th { white-space: nowrap; } }
+@media print { table[data-find-rows] th::after { content: none; } }
+:is(.smh-evidence, .reading-sample) { min-width: 0; }
+:is(.smh-evidence, .reading-sample) > figcaption {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .7rem;
+  margin: 0; padding: .55rem .8rem; background: var(--color-card); border-block-end: 1px solid var(--color-border);
+  text-transform: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; overflow-wrap: anywhere;
+}
+.smh-evidence-name, .reading-sample figcaption b { flex: 1 1 14ch; color: var(--color-foreground); font: 600 .84rem/1.45 var(--font-mono); }
+.smh-evidence-rev, .reading-sample figcaption small { order: 1; flex-basis: 100%; color: var(--color-muted-foreground); font: 400 .74rem/1.45 var(--font-mono); }
+:is(.smh-evidence, .reading-sample) .code-tools { position: static; opacity: 1; margin-inline-start: auto; }
+:is(.smh-evidence, .reading-sample) pre { border-radius: 0 0 var(--radius-sm) var(--radius-sm); margin: 0; padding: .75rem; }
+.smh-diff :is(.smh-diff-hunk,.smh-diff-add,.smh-diff-del) { display: inline-block; min-width: 100%; vertical-align: top; }
+.smh-diff .smh-diff-hunk { color: var(--ink-70); background: var(--ink-8); }
+.smh-diff .smh-diff-del { color: var(--danger-ink); background: var(--danger-fill); }
+@media print {
+  :root, html.dark { --paper: white; --ink: #192b28; --hero: #34816f; --danger-ink: #723528; --danger-fill: #f6ece7; }
+  .skip-reading, .row-finder, :is(.smh-evidence, .reading-sample) .code-tools { display:none; }
+  .reading-sample mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .reading-pair { display: block; } .reading-pair > * + * { margin-block-start: .5rem; }
+  .smh-evidence > figcaption { break-after: avoid; }
+  .smh-evidence pre, .smh-evidence code, .table-container { overflow: visible; }
+  table[data-find-rows] :is(th, td), .table-container .table code { overflow-wrap: anywhere; white-space: normal; word-break: normal; }
+}
     </style>
   <style>
 /* 骨架扩展：两列卡片 / CSS 条形图 / SVG 流程图与趋势图。颜色全部走 CSS 变量 */
@@ -2806,6 +3003,9 @@ body[data-recipe="share-card"] {
 .smh-bars{display:grid;gap:.45rem}
 .smh-bars .b{display:grid;grid-template-columns:8.5rem 1fr minmax(3.5rem,auto);align-items:center;gap:.6rem;font-size:.85rem}
 .smh-bars i{display:block;height:.9rem;width:var(--w);min-width:3px;background:var(--ink-22);border-radius:3px}
+.smh-bars progress{height:.52rem;border-radius:0 .2rem .2rem 0}
+.smh-bars progress::-webkit-progress-value{background:var(--hero)}
+.smh-bars progress::-moz-progress-bar{background:var(--hero)}
 .smh-bars .mine i{background:var(--ink-60)}.smh-bars .hot i{background:var(--hero)}
 .smh-bars b{font-family:var(--font-mono);font-weight:500;text-align:right}
 @media (max-width:480px){.smh-bars .b{grid-template-columns:6.5rem 1fr minmax(3rem,auto);font-size:.78rem}}
@@ -2874,10 +3074,11 @@ details summary{cursor:pointer;margin-block:.75rem}
 @media print{.fig-scroll>svg{min-width:0}.smh-board{grid-template-columns:repeat(2,minmax(0,1fr))}.smh-bars i,.smh-stack>i,.smh-tracks .t>i,.smh-legend>span::before,.field>label>input[type="checkbox"]:checked{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
   </head>
-  <body data-recipe="incident-report">
+  <body>
+    <a class="skip-reading" href="#doc" data-md-skip>跳到正文</a>
     <header class="page-chrome" data-md-skip>
       <div class="chrome-inner">
-        <span class="chrome-title">[报告标题 · 日期]</span>
+        <span class="chrome-title">报告阅读底板</span>
         <div class="chrome-actions">
           <button
             type="button"
@@ -2942,130 +3143,15 @@ details summary{cursor:pointer;margin-block:.75rem}
 
     <div class="layout">
       <main id="doc">
-        <!-- ① 结论：eyebrow(范围/日期) + h1(一句话结论，写结果不写主题) + lede(两三句：发生了什么、影响、当前状态) -->
-        <section id="overview">
-          <p class="eyebrow">[系统/项目] · [时间范围，注明时区]</p>
-          <h1>[一句话结论：例如「X 服务的缓存写入失败，导致构建两分钟内退出」]</h1>
-          <p class="lede">[发生了什么、在哪里、影响谁。] 状态：<strong>[未解决 / 已缓解 / 已修复]</strong>，[下一步由谁做什么]。</p>
-          <!-- ② 状态条：一行告诉读者现在处于哪一步；用 .alert，重点只用一次 --hero -->
-          <div class="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <h4>当前状态：[一句话]</h4>
-            <section><p><span class="badge" data-variant="destructive">[阻塞]</span> <span class="badge" data-variant="secondary">[进行中]</span> <span class="badge" data-variant="outline">[待确认]</span> [负责人/角色]，[预计时间或 DATA NEEDED]。</p></section>
-          </div>
-          <!-- ③ 指标带：2–4 个数字，每个配一行解释；衍生数字（自己算的）必须在 .src 标注算法 -->
-          <div class="metric-band" aria-label="关键指标">
-            <div><p>[指标名]</p><p class="stat-num">3<small>/3</small></p><p><span class="badge" data-variant="destructive">[标签]</span> [说明]</p></div>
-            <div><p>[指标名]</p><p class="stat-num">1,234<small>次</small></p><p>[说明]</p></div>
-            <div><p>[指标名]</p><p class="stat-num">−30%<small>*</small></p><p>[说明]</p></div>
-          </div>
-          <p class="src">来源：[系统/报表名]，[读取时间与时区]。*衍生数字：由 A→B 计算，原文未给出。</p>
+        <!-- Replace this example with the reader's actual task. See references/reading-layouts.md. -->
+        <section>
+          <p class="eyebrow">报告底板使用示例</p>
+          <h1>先确定读者来做什么</h1>
+          <p class="lede">如果读者要核对改动，把关键原文放在判断旁边。如果要查某一条记录，让表格先出现。不要让两种读者先走过同一排摘要卡。</p>
         </section>
-
-        <!-- ④ 证据卡 / 推进项：每项一张卡，卡里不放 <details>；需要收起的细节统一放在卡片组下方一个 details.ev-more 里，每张卡一个 h4 -->
-        <section id="items">
-          <h2>[推进项 / 证据：一句话概括]</h2>
-          <div class="smh-grid">
-            <article class="card"><div class="card-content">
-              <p class="smh-k">01 · [类别]</p>
-              <h3>[项名：动作 + 对象]</h3>
-              <p><strong>原因：</strong>[完整原因链，保留关键机制细节，不要压成口号]。</p>
-              <p><strong>证据：</strong>[样本数、比例、具体位置]。</p>
-              <p><strong>边界：</strong>[已证明 / 尚未证明的部分]。</p>
-            </div></article>
-            <article class="card"><div class="card-content">
-              <p class="smh-k">02 · [类别]</p>
-              <h3>[项名]</h3>
-              <p><strong>原因：</strong>[…]</p><p><strong>证据：</strong>[…]</p><p><strong>边界：</strong>[…]</p>
-            </div></article>
-          </div>
-          <!-- 表格：明细数据放这里，宽表外层必须包 .table-container 防溢出 -->
-          <div class="table-container">
-            <table class="table">
-              <thead><tr><th>[对象]</th><th>[位置]</th><th>[结果]</th><th>[说明]</th></tr></thead>
-              <tbody>
-                <tr><td>[#1]</td><td><code>[id]</code></td><td>失败</td><td>[说明]</td></tr>
-                <tr><td>[#2]</td><td><code>[id]</code></td><td>成功</td><td>—</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <!-- 代码块：日志/命令摘录，class="language-bash|text" 会被内置高亮；先脱敏（主机名、路径、人名、令牌） -->
-          <pre><code class="language-text">[脱敏后的关键日志 2–6 行]
-Caused by: java.io.IOException: Permission denied</code></pre>
-          <p class="src">摘自 [来源]，已脱敏。</p>
-        </section>
-
-        <!-- ⑤ 图表与流程图：内联 SVG / CSS 条形图，颜色一律用 CSS 变量，主题切换自动跟随 -->
-        <section id="charts">
-          <h2>[规模 / 趋势：一句话结论]</h2>
-          <figure class="fig-box">
-            <!-- CSS 条形图：--w = 值/最大值 百分比；.hot 用强调色（只给一条），.mine 用深墨 -->
-            <div class="smh-bars" role="img" aria-label="[图表描述]">
-              <div class="b hot"><span>[类别 A]</span><i style="--w:100%"></i><b>1,000</b></div>
-              <div class="b mine"><span>[类别 B]</span><i style="--w:60%"></i><b>600</b></div>
-              <div class="b"><span>[类别 C]</span><i style="--w:25%"></i><b>250</b></div>
-            </div>
-            <p class="src">来源：[…]。口径：[窗口/去重说明]。</p>
-          </figure>
-          <figure class="fig-box">
-            <div class="fig-head"><span class="fig-title">[推进顺序]</span><span class="fig-sub">[副标题]</span></div>
-            <!-- SVG 流程图：.f-done 已完成，.f-hero 当前重点，.f-par 虚线=并行/非前置；外包 .fig-scroll，手机上横滑而不是缩小 -->
-            <div class="fig-scroll" tabindex="0" role="region" aria-label="可横向滚动的图">
-            <svg class="smh-flow" viewBox="0 0 760 170" role="img" aria-label="[流程描述]">
-              <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-arrow"/></marker></defs>
-              <rect x="10" y="20" width="200" height="64" rx="10" class="f-node f-done"/><text x="110" y="47" class="f-t">01 [步骤]</text><text x="110" y="68" class="f-s">[已完成]</text>
-              <rect x="280" y="20" width="200" height="64" rx="10" class="f-node f-hero"/><text x="380" y="47" class="f-t">02 [步骤]</text><text x="380" y="68" class="f-s">[当前重点]</text>
-              <rect x="550" y="20" width="200" height="64" rx="10" class="f-node"/><text x="650" y="47" class="f-t">03 [步骤]</text><text x="650" y="68" class="f-s">[随后]</text>
-              <line x1="210" y1="52" x2="278" y2="52" class="f-line" marker-end="url(#ar)"/><line x1="480" y1="52" x2="548" y2="52" class="f-line" marker-end="url(#ar)"/>
-              <rect x="10" y="112" width="740" height="44" rx="10" class="f-node f-par"/><text x="380" y="139" class="f-s">[并行事项，不作为前置]</text>
-            </svg>
-            </div>
-          </figure>
-        </section>
-
-        <!-- ⑥ 近期安排：时间线 item-group；每项 时间 + 标题 + 一句说明 + 状态徽章 -->
-        <section id="timeline">
-          <h2>近期安排</h2>
-          <div class="item-group">
-            <div class="item">
-              <figure><time datetime="2026-01-01">[日期]</time></figure>
-              <section><h4>[事项 · 负责人]</h4><p>[交付物 / 判断点]</p></section>
-              <aside><span class="badge" data-variant="secondary">[完成]</span></aside>
-            </div>
-            <hr />
-            <div class="item">
-              <figure><time datetime="2026-01-02">[日期]</time></figure>
-              <section><h4>[事项]</h4><p>[…]</p></section>
-              <aside><span class="badge" data-variant="outline">[计划]</span></aside>
-            </div>
-          </div>
-        </section>
-
-        <!-- ⑦ 验收口径：可勾选清单（仅本页生效） -->
-        <section id="acceptance">
-          <h2>验收口径</h2>
-          <div class="field"><label><input type="checkbox" /> [可度量的标准：指标 / 窗口 / 阈值] —— [负责人]</label></div>
-          <div class="field"><label><input type="checkbox" /> [第二条] —— [DATA NEEDED: 时限]</label></div>
-          <p class="src">勾选只在本页生效，不会保存。</p>
-        </section>
-
-        <!-- ⑧ 承诺边界：写清不承诺什么、哪些是推断 -->
-        <section id="boundary">
-          <h2>承诺边界</h2>
-          <div class="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-            <h4>不承诺的内容</h4>
-            <section><ul><li>[例：规模数用于排优先级，不等于修复后可消除的数量]</li><li>[例：X 尚未证明与 Y 相关，属推断]</li></ul></section>
-          </div>
-        </section>
-
-        <!-- ⑨ 资料来源：链接一律用可公开或读者有权限的地址 -->
-        <section id="sources">
-          <h2>资料来源</h2>
-          <ul>
-            <li>[报表 / 看板名]：<a href="#">[链接]</a>，[读取时间]</li>
-            <li>[提交 / 文档]：<code>[id]</code> [说明]</li>
-          </ul>
+        <section>
+          <h2>留在首屏的内容</h2>
+          <p>留下能回答读者第一个问题的材料。下一步才需要的完整日志、推导或补丁，可以收在带具体标题的明细里。</p>
         </section>
       </main>
 
@@ -3158,16 +3244,20 @@ Caused by: java.io.IOException: Permission denied</code></pre>
       }
     });
   });
-  var printStates;
+})();
+/* The printed document includes ordinary notes as well as long disclosures. */
+(function () {
+  var states;
   addEventListener("beforeprint", function () {
-    if (printStates) return;
-    printStates = blocks.map(function (d) { return d.open; });
-    blocks.forEach(function (d) { d.open = true; });
+    if (states) return;
+    states = Array.from(document.querySelectorAll("main#doc details"), d => [d, d.open, d.getAttribute("name")]);
+    states.forEach(([d]) => { d.removeAttribute("name"); d.open = true; });
   });
   addEventListener("afterprint", function () {
-    if (!printStates) return;
-    blocks.forEach(function (d, i) { d.open = printStates[i]; });
-    printStates = undefined;
+    if (!states) return;
+    states.forEach(([d, open, name]) => { d.open = open; });
+    states.forEach(([d, open, name]) => { if (name !== null) d.setAttribute("name", name); });
+    states = undefined;
   });
 })();
 
@@ -3203,16 +3293,20 @@ Caused by: java.io.IOException: Permission denied</code></pre>
   document.querySelectorAll("pre > code").forEach(function (code) {
     var pre = code.parentNode;
     if (pre.querySelector(".code-tools")) return;
+    var sample = pre.closest(".reading-sample");
     var bar = document.createElement("div");
     bar.className = "code-tools";
     bar.setAttribute("data-md-skip", "");
-    var wrap = mk("换行", "切换自动换行");
-    wrap.setAttribute("aria-pressed", "false");
-    wrap.addEventListener("click", function () {
-      var on = pre.dataset.wrap !== "on";
-      pre.dataset.wrap = on ? "on" : "off";
-      wrap.setAttribute("aria-pressed", String(on));
-    });
+    if (!sample) {
+      var wrap = mk("换行", "切换自动换行");
+      wrap.setAttribute("aria-pressed", String(pre.dataset.wrap === "on"));
+      wrap.addEventListener("click", function () {
+        var on = pre.dataset.wrap !== "on";
+        pre.dataset.wrap = on ? "on" : "off";
+        wrap.setAttribute("aria-pressed", String(on));
+      });
+      bar.appendChild(wrap);
+    }
     var copy = mk("复制", "复制代码");
     copy.addEventListener("click", function () {
       copy.textContent = "已复制";
@@ -3221,9 +3315,9 @@ Caused by: java.io.IOException: Permission denied</code></pre>
       }, 1600);
       copyText(code.closest(".smh-evidence") ? code.textContent : code.textContent.replace(/\n$/, ""));
     });
-    bar.appendChild(wrap);
     bar.appendChild(copy);
-    pre.appendChild(bar);
+    var caption = pre.closest(".smh-evidence, .reading-sample")?.querySelector("figcaption");
+    (caption || pre).appendChild(bar);
   });
 })();
 
@@ -3391,7 +3485,8 @@ Caused by: java.io.IOException: Permission denied</code></pre>
     body.forEach(function (r) {
       out += "| " + Array.from(r.children).map(cell).join(" | ") + " |\n";
     });
-    return out;
+    var caption = el.caption && !skipped(el.caption) ? inline(el.caption).trim() : "";
+    return caption ? caption + "\n\n" + out : out;
   }
 
   function list(el, depth) {
@@ -3459,7 +3554,7 @@ Caused by: java.io.IOException: Permission denied</code></pre>
           lv = Math.min(outline + 1 + lv - top, 6);
         } else outline = lv;
         out += "\n" + "#".repeat(lv) + " " + inline(n).trim() + "\n\n";
-      } else if (t === "P") {
+      } else if (t === "P" || (t === "FIGCAPTION" && n.classList.contains("smh-evidence-src"))) {
         var s = inline(n).trim();
         if (s) out += s + "\n\n";
       } else if (t === "UL" || t === "OL") {
@@ -3621,7 +3716,10 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
     group = null,
     groups = [];
   headings.forEach(function (h) {
-    if (!h.id) h.id = "toc-" + ++n;
+    if (!h.id) {
+      do { n++; } while (document.getElementById("toc-" + n));
+      h.id = "toc-" + n;
+    }
     var li = document.createElement("li");
     var a = document.createElement("a");
     a.className = "toc-link";
@@ -3655,6 +3753,26 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
     bar.setAttribute("aria-hidden", "true");
     bar.setAttribute("data-md-skip", "");
     chrome.appendChild(bar);
+    var actions = chrome.querySelector(".chrome-actions");
+    if (actions) {
+      var label = document.createElement("label"), jump = document.createElement("select");
+      label.className = "toc-jump";
+      label.textContent = "目录 ▾";
+      jump.setAttribute("aria-label", "跳到章节");
+      jump.add(new Option("跳到章节", ""));
+      headings.forEach(function (h) {
+        jump.add(new Option((h.tagName === "H3" ? "　" : "") + h.textContent.trim(), h.id));
+      });
+      jump.onchange = function () {
+        var h = document.getElementById(jump.value);
+        if (!h) return;
+        for (var p = h.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+        location.hash = encodeURIComponent(h.id);
+        if (!h.hasAttribute("tabindex")) h.tabIndex = -1;
+        h.focus({preventScroll:true}); h.scrollIntoView({block:"start"}); jump.selectedIndex = 0;
+      };
+      label.appendChild(jump); actions.prepend(label);
+    }
   }
 
   var side = false,
@@ -3744,7 +3862,7 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
   }
 
   function activate(hash) {
-    if (prev) prev.classList.remove("active");
+    if (prev) { prev.classList.remove("active"); prev.removeAttribute("aria-current"); }
     prev = null;
     if (hash) {
       var links = list.querySelectorAll("a");
@@ -3755,7 +3873,7 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
         }
       }
     }
-    if (prev) prev.classList.add("active");
+    if (prev) { prev.classList.add("active"); prev.setAttribute("aria-current", "location"); }
     sync();
     place(true);
   }
@@ -3860,6 +3978,9 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
     update();
     place(false);
   });
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { geom = null; update(); }).observe(doc);
+  }
   addEventListener("load", function () {
     /* 等浏览器恢复滚动位置后再定位一次 */
     layout();
@@ -3868,6 +3989,101 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
   layout();
   update();
 })();
+/* The table is the source for both views. Validate all rows before changing the DOM. */
+document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
+  const max = Number(table.dataset.compareMax);
+  const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
+  if (!Number.isFinite(max) || max <= 0 || !rows.length || table.tHead?.rows.length !== 1) return;
+  const head = table.tHead.rows[0];
+  const panels = table.dataset.compareView === 'panels';
+  const columns = head.cells.length;
+  if (panels ? columns < 2 : columns !== 3) return;
+  const series = Array.from(head.cells).slice(1).map(cell => cell.textContent.trim());
+  // Sorting, filtering and totals belong to the original table, not a snapshot of it.
+  if (panels && (table.tFoot || table.matches('.sortable, [data-find-rows]') || series.includes(''))) return;
+  const groups = [];
+  let unit;
+  for (const row of [head, ...rows]) {
+    const cells = Array.from(row.cells);
+    if (cells.length !== columns || cells.some(c => c.colSpan !== 1 || c.rowSpan !== 1)) return;
+    if (row === head) continue;
+    const name = cells[0].textContent.trim();
+    if (panels && !name) return;
+    const marks = [];
+    for (const cell of cells.slice(1)) {
+      const text = cell.textContent.trim();
+      const m = /^(\d+(?:\.\d+)?)(%|\s*\/\s*(\d+))?$/.exec(text);
+      if (!m || Number(m[1]) > max || (m[3] && (!panels || Number(m[3]) !== max))) return;
+      const kind = m[3] ? 'fraction' : (m[2] || '');
+      if (unit !== undefined && kind !== unit) return;
+      unit = kind;
+      marks.push({cell, text, value: Number(m[1])});
+    }
+    groups.push({name, marks});
+  }
+  function bar(value) {
+    const el = document.createElement('progress');
+    el.max = max; el.value = value; el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('data-md-skip', '');
+    return el;
+  }
+  if (panels) {
+    const view = document.createElement('div');
+    view.className = 'smh-panel-view'; view.setAttribute('data-md-skip', '');
+    view.dataset.seriesCount = String(series.length);
+    const toolbar = document.createElement('div'); toolbar.className = 'smh-panel-toolbar';
+    const scale = document.createElement('span');
+    scale.textContent = '共同刻度：0–' + max + (unit === '%' ? '%' : '') + (series.length === 1 ? ' · ' + series[0] : '');
+    const toggle = document.createElement('button'); toggle.type = 'button';
+    toggle.className = 'btn'; toggle.dataset.variant = 'outline'; toggle.dataset.size = 'sm';
+    toggle.textContent = '原始数据表'; toggle.setAttribute('aria-pressed', 'false');
+    toggle.addEventListener('click', function () {
+      toggle.setAttribute('aria-pressed', String(view.toggleAttribute('data-table-view')));
+    });
+    toolbar.append(scale, toggle); view.append(toolbar);
+    const plot = document.createElement('div'); plot.className = 'smh-panel-plot';
+    if (table.caption) {
+      const caption = document.createElement('p'); caption.className = 'smh-panel-caption';
+      caption.textContent = table.caption.textContent.trim(); plot.append(caption);
+    }
+    const grid = document.createElement('div'); grid.className = 'smh-panel-grid';
+    grid.dataset.panels = String(groups.length);
+    for (const {name, marks} of groups) {
+      const panel = document.createElement('div');
+      const label = document.createElement('strong'); label.textContent = name; panel.append(label);
+      marks.forEach(({text, value}, i) => {
+        const line = document.createElement('div'); line.className = 'smh-panel-mark';
+        const key = document.createElement('span'); key.textContent = series[i];
+        const number = document.createElement('b'); number.textContent = text;
+        line.title = name + ' · ' + series[i] + '：' + text;
+        line.append(key, number, bar(value)); panel.append(line);
+      });
+      grid.append(panel);
+    }
+    plot.append(grid); view.append(plot); table.before(view);
+  } else {
+    for (const {marks} of groups) for (const {cell, value} of marks) cell.append(bar(value));
+    table.setAttribute('data-shared-scale', '');
+  }
+});
+/* Opt-in local search. Only screen CSS hides misses; print and Markdown retain the same rows. */
+document.querySelectorAll("table[data-find-rows]").forEach(function (table) {
+  var container = table.closest(".table-container") || table;
+  var rows = Array.from(table.tBodies).flatMap(function (body) { return Array.from(body.rows); });
+  var index = rows.map(function (row) { return Array.from(row.cells, c => c.textContent.trim()).join(" ").toLowerCase(); });
+  var tools = document.createElement("div"), label = document.createElement("label"), field = document.createElement("input"), count = document.createElement("output");
+  tools.className = "row-finder"; tools.setAttribute("data-md-skip", "");
+  label.textContent = "查找记录"; field.type = "search"; field.placeholder = "编号、路径或关键词";
+  function filter() {
+    var q = field.value.trim().toLowerCase(), n = 0;
+    rows.forEach(function (row, i) {
+      var found = index[i].includes(q); row.toggleAttribute("data-find-miss", !found); if (found) n++;
+    });
+    count.textContent = n ? (q ? `${n} / ${rows.length} 条 · 打印与导出保留全部` : `共 ${n} 条`) : (q ? "没有匹配，试试其他关键词" : "暂无记录");
+  }
+  label.appendChild(field); tools.append(label, count); container.before(tools);
+  field.addEventListener("input", filter); filter();
+});
 /* ── 可排序表格：<table class="sortable">，点击表头升/降序；数字按数值，文本按 localeCompare ── */
 (function () {
   function num(t) {

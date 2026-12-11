@@ -48,7 +48,7 @@ Use for status reports, incident reports, concept explainers, feature deep-dives
 
 Reuse the skeleton's classes (`.eyebrow`, `.lede`, `.metric-band`, `.stat-num`, `.src`, `.card`, `.badge`, `progress`); page CSS only styles content components and never touches `html`, `body`, `.layout`, `main#doc`, or `.page-chrome`.
 
-1. **结论先行的首屏。** 顺序固定：小标题（领域 · 日期范围）→ 一句话结论作 `h1`（写结论，不写"××调研"）→ 导语段（影响、状态、下一步）→ 4 个关键数字。
+1. **结论先行的首屏。** 用一句话说清观测或结论，导语交代范围。下面是数据主导时可选的指标带，不是固定顺序；只有对判断有用的数字才展示。按读者任务选结构见 `reading-layouts.md`。
 
 ```html
 <section>
@@ -67,7 +67,7 @@ Reuse the skeleton's classes (`.eyebrow`, `.lede`, `.metric-band`, `.stat-num`, 
 
 2. **数据来源行。** 每张表、每个案例、每组数字后面紧跟一行 `.src` 小字：数据来源、时间范围、查询日期。不知道的写 `[DATA NEEDED: 来源与时间范围]`，不要省略整行。
 
-3. **根因/证据卡带可信度标签，卡片不套框。** 并排卡片用 `.ev-grid` 包起来（两张写 `data-cols="2"`，三张写 `data-cols="3"`，宽屏固定三列）。每张卡只放三样：标题、标题行右侧的可信度标签（不折行）、两三行结论。卡片里不写“依据”行，不放折叠块，也不放带边框的子框。完整证据、边界和来源统一放进卡片组下方一个默认收起的“证据与边界”折叠块，按卡片顺序列出，每张卡都要有对应条目；该区块只写卡片没说的内容（推理过程、边界和反例、来源），不重复卡片里的结论或数字。来源用 `.src` 小字，放在卡片外。不做悬停显示：触屏、键盘和打印都看不到。标签只用这一组固定词，第一组卡片下面放一行静态说明：
+3. **根因/证据卡带可信度标签，卡片不套框。** 并排卡片用 `.ev-grid` 包起来（两张写 `data-cols="2"`，三张写 `data-cols="3"`，宽屏固定三列）。卡片放标题、可信度标签和带适用范围的短结论，决定性证据与来源在卡片或组后常显。需要核对原文时用 `reading-pair`。组后可用一个折叠块按顺序保存完整日志和附加反例。不做悬停显示：触屏、键盘和打印都看不到。标签只用这一组固定词，第一组卡片下面放一行静态说明：
 
 | 标签 | 含义 | badge |
 | --- | --- | --- |
@@ -93,8 +93,9 @@ Reuse the skeleton's classes (`.eyebrow`, `.lede`, `.metric-band`, `.stat-num`, 
   <span><span class="badge" data-tone="manilla">推断</span>由间接证据推出</span>
   <span><span class="badge" data-variant="outline">待验证</span>需要补数据或实验</span>
 </p>
+<p class="src">[A 的决定性观测和出处]；[B 的关键日志行和出处]。</p>
 <details class="ev-more">
-  <summary>证据与边界（2 项）</summary>
+  <summary>补充材料（2 项）</summary>
   <div>
     <h4>[结论 A]<span class="badge" data-tone="cactus">已实测</span></h4>
     <p>[推理过程：关键日志、复现步骤、对照数据，不重复卡片结论]</p>

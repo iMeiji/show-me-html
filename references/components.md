@@ -2,7 +2,7 @@
 
 `assets/skeleton.html` 已经带的类。写页面自己的 `<style>` 之前先在这里找；能拼出来就不另起类名。颜色一律走 `data-tone`（clay / fig / sky / cactus / olive / heather / kraft / manilla），它给元素提供 `--tone`、`--tone-surface`（淡底）和 `--tone-ink`（可读文字色）三个变量。
 
-片段只写骨架，内容按 `patterns.md` 的规则填。
+先按 `reading-layouts.md` 选读法（就近核对、解释原因、查记录或其他），再从这里选组件。带 `data-find-rows` 的表格提供本地查找；过滤不删打印和 Markdown 中的记录。
 
 ## 首屏与文字
 
@@ -53,7 +53,7 @@
 
 底板自动注入「收起本节并返回标题」按钮，不手写重复按钮或另做悬浮入口。展开时标题吸附在页眉工具条下方；标题和表尾按钮都能收起当前块，将焦点与视口返回标题，其他块状态不变。原生 summary 的 Enter / Space 操作保留；关闭 JavaScript 后仍可通过标题展开收起。
 
-沿用 `.table-container` 横向滚动，不给长块设置限高或内部纵向滚动。打印时展开长块、取消吸顶并隐藏按钮，打印后恢复原状态；Markdown 导出保留全部数据并跳过按钮。普通 `details` 不启用这些增强行为。
+沿用 `.table-container` 横向滚动，不给长块设置限高或内部纵向滚动。打印时展开长块、取消吸顶并隐藏按钮，打印后恢复原状态；Markdown 导出保留全部数据并跳过按钮。普通 `details` 打印时也会展开并恢复，但没有吸顶标题和尾部按钮。
 
 ## 标签与表单
 
@@ -73,7 +73,27 @@
 | `table.sortable` | 点表头排序，数字按数值 | `<table class="table sortable">` |
 | `progress` | 表格里的比率条，原生元素，打印保留底色 | `<td><progress max="100" value="12.5">12.5%</progress></td>` |
 
+比较两个时期或组别时，给三列表加 `data-compare-max`，第一列是对象，后两列是同单位非负数。每个值只写在单元格一次，底板为两列生成等宽刻度，读屏、无 JS、打印和 Markdown 都能读原数。比例表通常用 100 作上限；金额等用明确的共同上限，在表题或紧邻的文字中标单位。缺值、超上限、单位混写或合并单元格时整表显示原数。
+
+```html
+<div class="table-container" tabindex="0" role="region" aria-label="两期占比">
+  <table class="table" data-compare-max="100">
+    <caption>已标注对话中的占比，满格 100%</caption>
+    <thead><tr><th scope="col">任务</th><th scope="col">上期</th><th scope="col">本期</th></tr></thead>
+    <tbody><tr><th scope="row">代码审查</th><td>15.8%</td><td>30.1%</td></tr></tbody>
+  </table>
+</div>
+```
+
 表格里的长标识符只在 `<wbr>` 处断行：在 `_`、`/` 后插 `<wbr>`。
+
+### 共同刻度小图
+
+要看同一指标在多个对象上的变化，给表格加 `data-compare-view="panels"`，并用 `data-compare-max` 指定所有小图的共同上限。每个数据行生成一幅图。首列写对象名，其余每列是一个系列，用单行表头命名。底板从零按原数计算条长，直接标出系列名和原数，并用主题色区分末列（本期/目标）与前面基线列。宽屏多列并排（4 组时桌面一行 4 列、中等宽度 2×2、手机纵排）；只有单个系列时自动收束为共享左基线的横向条形，不硬拉成宽卡。[可复制的馆藏示例](../examples/shared-scale.fragment.html)
+
+整表选一种写法：非负数（`12.5`）、百分数（`62.5%`）或同分母分数（`9/20`）。例如 `<table class="table" data-compare-max="20" data-compare-view="panels">` 下的 `9/20` 占轨道的 45%。分数的整数分母须等于共同上限。用 `<caption>` 说明单位和分母，在表后标注来源。
+
+读者可用「原始数据表」切换图表，打印保留所选视图，Markdown 始终导出原表。关闭脚本、缺值、超上限、单位混写、分母不同或有合并单元格时，直接显示整张表。带合计行（`tfoot`）、排序或行查找的表也使用原表。
 
 ## 图
 
@@ -84,7 +104,7 @@
 | `.smh-bars` > `.b` | CSS 横条：`--w` = 值 ÷ 最大值；`.hot` 强调色只给一条、`.mine` 深墨；`data-tone` 按状态着色（压过 `.hot` / `.mine`） | `<div class="smh-bars" role="img" aria-label="…"><div class="b" data-tone="clay"><span>类别</span><i style="--w:100%"></i><b>4,206</b></div></div>` |
 | `.smh-tracks` > `.b` | 共享刻度的分段进度条（如分端处理进度）：标签 + 轨道 + 右侧读数；段宽 `--w` = 段数量 ÷ 所有行最大总量，轨道底色即满刻度，各行长度可直接比较；段色 `data-tone`，不写 tone 为中性灰；零值段不输出；配 `.smh-legend` | `<div class="smh-tracks"><div class="b"><span>iOS</span><div class="t" role="img" aria-label="iOS：关闭 21，已解决 1，共 22"><i data-tone="cactus" style="--w:91.3%"></i><i data-tone="sky" style="--w:4.35%"></i></div><b>21/22 关闭</b></div></div><p class="smh-legend"><span data-tone="cactus">已关闭</span><span data-tone="sky">已解决</span></p>` |
 | `.smh-stack` + `.smh-legend` | 堆叠条：段宽 `--w`、段色 `data-tone`；段内只写数字，段窄于 5rem 自动不显示数字，名称和占比写在图例 | `<div class="smh-stack" role="img" aria-label="A 62%，B 25%"><i data-tone="clay" style="--w:62.7%"><b>5400</b></i><i data-tone="cactus" style="--w:24.8%"><b>2133</b></i></div><p class="smh-legend"><span data-tone="clay">原生 62.7%</span><span data-tone="cactus">待发版 24.8%</span></p>` |
-| `svg.smh-flow` + `.f-*` | SVG 流程/因果图。节点 `.f-node`（`.f-done` 已完成、`.f-hero` 当前重点、`.f-par` 虚线、`data-tone` 换描边）；文字 `.f-t` 标题、`.f-s` 说明（默认居中，加 `.f-start` 左对齐，`.f-em` 正文色加粗）；连线 `.f-line` + `.f-arrow` 箭头 | 见 `skeleton.html` `#charts`；多因一果见 `patterns.md`「Diagrams」 |
+| `svg.smh-flow` + `.f-*` | SVG 流程/因果图。节点 `.f-node`（`.f-done` 已完成、`.f-hero` 当前重点、`.f-par` 虚线、`data-tone` 换描边）；文字 `.f-t` 标题、`.f-s` 说明（默认居中，加 `.f-start` 左对齐，`.f-em` 正文色加粗）；连线 `.f-line` + `.f-arrow` 箭头 | 完整 SVG 示例见 [patterns.md 的 Diagrams 节](patterns.md#diagrams-and-illustrations) |
 | `svg.smh-trend` + `.t-*` | SVG 折线：`.t-axis` 轴、`.t-ev` 主线、`.t-us` 虚线对照、`.t-dot` 点、`.t-v` 数值、`.t-u` 单位、`.t-x` 横轴标签 | 同上，按需自画 |
 | `.fig-scroll` | 宽 SVG 的横向滚动容器：SVG 保持最小宽度（默认 38rem，用 `--min` 改），手机上横滑而不是缩到读不了；打印时取消 | `<div class="fig-scroll" tabindex="0" role="region" aria-label="可横向滚动的图"><svg class="smh-flow" viewBox="0 0 760 330">…</svg></div>` |
 | `.diagram-wide` / `.diagram-narrow` | 宽窄两版图，640px 以下只显示窄版；横图在手机上必须竖排才读得懂时用，否则用 `.fig-scroll` | `<svg class="diagram-wide">…</svg><svg class="diagram-narrow">…</svg>` |

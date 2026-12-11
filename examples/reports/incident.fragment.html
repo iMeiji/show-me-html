@@ -1,0 +1,31 @@
+<section>
+  <h1>折叠表格右缘溢出复盘</h1>
+  <p class="lede">在 390 px 的离线复现中，修复前的表格容器越过折叠区右边框 15 px。应用 <code>155dfd5</code> 后，表格容器右缘位于边框内 17 px。</p>
+</section>
+<section>
+  <h2>宽度如何超出折叠区</h2>
+  <ol>
+    <li>折叠区给直接子元素设置两侧各 <code>1rem</code> 的外边距。</li>
+    <li>表格容器还设置了 <code>width: 100%</code>。它先占满可用宽度，再加上外边距，右缘越过折叠区。</li>
+    <li><code>155dfd5</code> 改用 <code>max-width: 100%</code>，让自动宽度把外边距纳入计算。</li>
+  </ol>
+</section>
+<section>
+  <h2>同一视口下的实测</h2>
+  <p>前后版本使用同一个展开的折叠区和单格表格。以视口左缘为起点，读取两个元素的右缘坐标，单位为 CSS 像素。</p>
+  <div class="table-container">
+    <table class="table">
+      <thead><tr><th scope="col">底板提交</th><th scope="col">表格容器右缘</th><th scope="col">折叠区右缘</th><th scope="col">右缘差</th></tr></thead>
+      <tbody>
+        <tr><td><code>19743e2</code>（修复前）</td><td>389</td><td>374</td><td>+15</td></tr>
+        <tr><td><code>155dfd5</code>（修复后）</td><td>357</td><td>374</td><td>−17</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="reading-note">右缘差为表格容器减折叠区。测量覆盖了该复现场景，线上受影响的报告和读者数量未知。</p>
+</section>
+<section>
+  <h2>重跑测量</h2>
+  <p>在仓库根目录运行下方命令。脚本从两次提交读取底板，插入相同的表格，在 Chrome 的 390 px 视口中屏蔽网络资源，再用 <code>getBoundingClientRect().right</code> 读取两个右缘。</p>
+  <pre><code class="language-bash">python3 examples/reports/reproduce_overflow.py</code></pre>
+</section>

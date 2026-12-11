@@ -98,7 +98,7 @@ class Snapshot:
         publishable('\n'.join(content))
         markup = '\n'.join(f'<span data-line="{n}">{escape(line)}</span>'
                            for n, line in enumerate(content, start))
-        return evidence_block(f'{value} · {self.commit}', markup, 'excerpt')
+        return evidence_block(value, self.commit, markup, 'excerpt')
 
     def diff(self, path):
         if not self.base:
@@ -136,12 +136,15 @@ class Snapshot:
             tone = ' data-tone="cactus"' if style == 'add' else ''
             rendered.append(f'<span class="smh-diff-{style}"{tone}>{text}</span>' if style else text)
         summary = f'+{added} / −{removed}' if in_hunk else '文件变化，无文本差异块'
-        return evidence_block(f'{label} · {summary}', '\n'.join(rendered), 'diff')
+        return evidence_block(f'{path} · {summary}', f'{self.base} → {self.commit}', '\n'.join(rendered), 'diff')
 
 
-def evidence_block(label, markup, kind):
-    return (f'<figure class="smh-evidence"><figcaption class="src smh-evidence-src">{escape(label)}</figcaption>'
-            f'<pre><code class="smh-{kind}">{markup}</code></pre></figure>')
+def evidence_block(name, revision, markup, kind):
+    wrap = ' data-wrap="on"' if kind == 'diff' else ''
+    return (f'<figure class="smh-evidence"><figcaption class="src smh-evidence-src">'
+            f'<span class="smh-evidence-name">{escape(name)}</span> '
+            f'<span class="smh-evidence-rev">{escape(revision)}</span></figcaption>'
+            f'<pre{wrap}><code class="smh-{kind}">{markup}</code></pre></figure>')
 
 
 def looks_like_ref(value):

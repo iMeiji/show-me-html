@@ -24,13 +24,15 @@ English · [简体中文](README.zh-CN.md)
 |---|---|---|
 | 📄 | **Single self-contained file** | Inline CSS and JS. Send one `.html`, it just opens. |
 | 🌗 | **Light / dark / system theme** | Three-state switch in the top bar; choice is remembered in `localStorage`. Printing always uses the light palette. |
-| 🧭 | **Auto table of contents** | Built from the page headings, shown as a side panel on wide screens. |
+| 🧭 | **Auto table of contents** | Section links on wide screens; a keyboard-accessible section picker on narrow screens. |
 | ↕️ | **Sortable tables** | Add `class="sortable"` to a `<table>`; click or press Enter on a header. Understands `1,200`, `30%`, `12×`, and sorts Chinese with `localeCompare`. |
 | 📋 | **Copy as Markdown** | One click exports the page content to Markdown on the clipboard. |
 | 🧩 | **Code block toolbar** | Wrap / copy buttons on every `pre > code`. |
 | | **Git evidence** | Embed source lines from a pinned commit, validate inline `path:line` references, and show a real unified diff between two commits. [Draft syntax and commands](references/git-evidence.md). |
-| 🔽 | **Details collapsed by default** | Conclusions and key numbers stay visible; reasoning, evidence, and logs go into closed `<details>`. |
+| 🔽 | **Details collapsed by default** | Keep decisive evidence, causal explanations, and the main lookup table visible. Collapse supplementary logs and full patches. |
 | 🔤 | **Async web fonts, offline fallback** | Google Fonts (IBM Plex, Newsreader, Noto Serif SC) load asynchronously without blocking first paint; offline, `--font-serif`, `--font-sans`, `--font-mono` fall back to system fonts. |
+
+**Choose a reading task, not a report template.** Keep a finding and its source together, trace an explanation in one column, or put a searchable table first. For a before/after comparison, put both values in the same row; the template draws their bars on one scale. [Layout guide](references/reading-layouts.md) · [Build the three offline examples](examples/reports/README.md).
 
 ## 🖼️ Preview
 

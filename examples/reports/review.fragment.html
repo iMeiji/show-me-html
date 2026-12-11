@@ -1,0 +1,30 @@
+<section>
+  <h1>折叠表格宽度与中文标签大小写评审</h1>
+  <p class="lede"><code>155dfd5</code> 修复了两处样式问题。折叠区内的表格容器可以随可用宽度收缩，中文页标签里的英文大小写得以保留。</p>
+</section>
+<section class="reading-pair">
+  <header><h2>折叠区内的表格容器可以收缩</h2></header>
+  <div>
+    <p>将 <code>width: 100%</code> 改为 <code>max-width: 100%</code> 后，块级容器的自动宽度会扣除两侧外边距。内容过宽时，仍可在表格容器内横向滚动。</p>
+  </div>
+  <div>
+    <!-- smh:excerpt assets/skeleton.html:558-564 -->
+  </div>
+</section>
+<section class="reading-pair">
+  <header><h2>中文页的指定标签保留英文大小写</h2></header>
+  <div>
+    <p><code>:lang(zh)</code> 下，图注来源、来源行和眉题取消整行大写转换。普通文本中的 <code>GitLab</code> 和 <code>data/events/x.jsonl</code> 按原样呈现。</p>
+  </div>
+  <div>
+    <!-- smh:excerpt assets/skeleton.html:1587-1589 -->
+  </div>
+</section>
+<section>
+  <h2>完整补丁</h2>
+  <p class="reading-note">两段源码都取自 <code>155dfd5</code> 的 <code>assets/skeleton.html</code>。差异与其父提交 <code>19743e2</code> 对照，共新增 9 行、删除 2 行。</p>
+  <details data-long-details>
+    <summary>展开 assets/skeleton.html 的完整 diff</summary>
+    <!-- smh:diff assets/skeleton.html -->
+  </details>
+</section>
