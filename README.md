@@ -35,6 +35,8 @@ English · [简体中文](README.zh-CN.md)
 
 **Choose a layout around the reader's task.** Keep findings beside their sources, trace an explanation in one column, or put a searchable table first. For before/after comparisons the template draws both values on one scale. An architecture review can show what each experiment supports, when to roll back, and which decisions need a reply. [Layout guide](references/reading-layouts.md) · [Architecture review guide](references/architecture-review.md) · [Build the four offline examples](examples/reports/README.md).
 
+**For article explainers, choose a format for each section.** Reading order and visual form are separate decisions. For instance, lead with the numbers that show what changed, then map the review process so readers can see where people step in. [Article layout and checks](references/reading-layouts.md#文章解读)
+
 ## 🖼️ Preview
 
 A report generated with this skill, in both themes:

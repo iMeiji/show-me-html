@@ -2,7 +2,7 @@
 
 `assets/skeleton.html` 已经带的类。写页面自己的 `<style>` 之前先在这里找；能拼出来就不另起类名。颜色一律走 `data-tone`（clay / fig / sky / cactus / olive / heather / kraft / manilla），它给元素提供 `--tone`、`--tone-surface`（淡底）和 `--tone-ink`（可读文字色）三个变量。
 
-先按 `reading-layouts.md` 选读法（就近核对、解释原因、查记录或其他），再从这里选组件。页眉里的主题、复制和窄屏目录由底板提供。普通报告保留桌面右侧目录。
+先按 [阅读布局](reading-layouts.md) 选读法，再按每节的信息关系选组件；同一篇文章可以混用指标区、流程图、对比表和行动清单，见[文章解读](reading-layouts.md#文章解读)。页眉里的主题、复制和窄屏目录由底板提供。普通报告保留桌面右侧目录。
 
 ## 首屏与文字
 

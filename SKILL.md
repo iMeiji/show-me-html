@@ -94,7 +94,9 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 
 基于 hi-zhenyu 的 [show-me-html](https://github.com/hi-zhenyu/show-me-html)（MIT）。上面的流程和规则保持原版不变，下面只是在其上追加的约定。
 
-- **先写读者要回答的问题。** 把问题写成可从目录识别的节标题，每节就近给出答案、决定性数据或原文及适用范围。看方向、查数值、理解原因、核对实现分别按 `references/reading-layouts.md` 选表达。技术说明跟一项真实输入直到输出：用草稿示例说明作者选了什么，用处理该输入的源码证明程序做了什么。解析与渲染是不同的判断，分别给出决定性原文。以 `assets/skeleton.html` 为底，改 `main#doc`、`<title>` 和 `.chrome-title`，沿用主题、导航、打印与导出。
+- **先选读法，再逐节选表达。** 按 [阅读布局](references/reading-layouts.md) 决定首屏和阅读顺序。标题可以直接写结论，让读者从目录认出要解决的问题。写 HTML 前，逐节找出读者要比较的量、要追踪的路径或要执行的动作，选能直接看出关系的表达。`data-reading` 不限制可用组件。以 `assets/skeleton.html` 为底，替换 `<title>`、`.chrome-title` 和 `main#doc`，沿用主题、导航、打印与导出。
+- **解读博客或长文时**，先读[文章解读的选版与验收](references/reading-layouts.md#文章解读)，对照[代码评审样本](assets/example-claude-code-review.html)的首屏和正文结构。交付前看桌面和手机截图，确认不通读段落也能找到核心判断和最重要的证据。
+- **技术说明**跟一项真实输入直到输出：用草稿示例说明作者选了什么，用处理该输入的源码证明程序做了什么。解析与渲染是不同的判断，分别给出决定性原文。
 - **先查组件清单再写 CSS。** 看板、横条、堆叠条、因果图、时间线、来源行等底板都有现成的类，清单见 `references/components.md`。页面自己的 `<style>` 只写清单里拼不出来的部分，颜色用 `data-tone`。
 - **架构评审。** 需要从实验作出裁决、按阶段放行或回退、让负责人在文中作答时，用 [架构评审写法](references/architecture-review.md)。其中有可重建的样本以及用原表、关系图源和独立回复验收的方法。
 - **不要覆盖底板的版心和配色。** 页面自己的 `<style>` 只写内容组件（卡片、流程、列表等）的样式，不要改 `html`、`body`、`.layout`、`main#doc`、`.page-chrome`、`.chrome-inner` 的背景、边框和左右内边距（例如 `background:transparent`、`padding-inline:0`）；亮色背景和页边距由底板的 `--paper` 与 `--gutter` 决定，页面不另做"嵌入模式"。
