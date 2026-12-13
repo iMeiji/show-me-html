@@ -140,11 +140,10 @@ class Snapshot:
 
 
 def evidence_block(name, revision, markup, kind):
-    wrap = ' data-wrap="on"' if kind == 'diff' else ''
     return (f'<figure class="smh-evidence"><figcaption class="src smh-evidence-src">'
             f'<span class="smh-evidence-name">{escape(name)}</span> '
             f'<span class="smh-evidence-rev">{escape(revision)}</span></figcaption>'
-            f'<pre{wrap}><code class="smh-{kind}">{markup}</code></pre></figure>')
+            f'<pre data-wrap="on"><code class="smh-{kind}">{markup}</code></pre></figure>')
 
 
 def looks_like_ref(value):

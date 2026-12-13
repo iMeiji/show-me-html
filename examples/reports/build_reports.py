@@ -58,16 +58,18 @@ def history_rows():
 
 def lookup_body():
     fields = ('记录号', '提交', '文件路径', '新增行数', '删除行数')
-    headers = ''.join(f'<th scope="col">{field}</th>' for field in fields)
+    headers = ''.join(f'<th scope="col">{field}</th>' for field in fields[:3])
+    headers += ''.join(f'<th scope="col" class="num">{field}</th>' for field in fields[3:])
     rows = '\n'.join(
-        '<tr>' + ''.join(f'<td>{escape(value)}</td>' for value in row) + '</tr>'
-        for row in history_rows()
+        f'<tr><td>{record}</td><td>{commit}</td><td>{escape(path)}</td>'
+        f'<td class="num">{added}</td><td class="num">{deleted}</td></tr>'
+        for record, commit, path, added, deleted in history_rows()
     )
     return f'''<section>
   <h1>Git 文件变更清单</h1>
   <p class="lede">截至 <code>{HISTORY[:7]}</code> 的 51 条文件变更。按记录号、提交或路径查找，点击列标题排序。</p>
   <div class="table-container" tabindex="0" role="region" aria-label="文件变更记录">
-    <table class="table sortable" data-find-rows>
+    <table class="table sortable" data-find-rows="excerpt" data-preview-rows="6">
       <thead><tr>{headers}</tr></thead>
       <tbody>
 {rows}

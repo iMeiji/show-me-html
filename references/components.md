@@ -2,13 +2,13 @@
 
 `assets/skeleton.html` 已经带的类。写页面自己的 `<style>` 之前先在这里找；能拼出来就不另起类名。颜色一律走 `data-tone`（clay / fig / sky / cactus / olive / heather / kraft / manilla），它给元素提供 `--tone`、`--tone-surface`（淡底）和 `--tone-ink`（可读文字色）三个变量。
 
-先按 `reading-layouts.md` 选读法（就近核对、解释原因、查记录或其他），再从这里选组件。带 `data-find-rows` 的表格提供本地查找；过滤不删打印和 Markdown 中的记录。
+先按 `reading-layouts.md` 选读法（就近核对、解释原因、查记录或其他），再从这里选组件。页眉里的主题、复制和窄屏目录由底板提供。普通报告保留桌面右侧目录。
 
 ## 首屏与文字
 
 | 类 | 用途 | 最小片段 |
 | --- | --- | --- |
-| `.eyebrow` | h1 上方的范围/日期小标签，mono 大写 | `<p class="eyebrow">领域 · 日期</p>` |
+| `.eyebrow` | h1 上方的范围或日期，保留原始大小写 | `<p class="eyebrow">领域 · 日期</p>` |
 | `.lede` | h1 下的导语段 | `<p class="lede">影响、状态、下一步</p>` |
 | `.metric-band` + `.stat-num` | 首屏 2–4 个关键数字 | `<div class="metric-band"><div><p>指标</p><p class="stat-num">2.4<small>%</small></p><p>说明</p></div></div>` |
 | `.src` | 表格、图、数字组下面的来源行 | `<p class="src">来源：…；范围：…；查询于 …</p>` |
@@ -30,7 +30,9 @@
 | `.with-rail` + `.method-rail` | 主栏 + sticky 口径侧栏（样本、定义、来源） | `<div class="with-rail"><div>主栏</div><aside class="method-rail">口径</aside></div>` |
 | `details` / `.accordion` | 默认收起的细节；多个连排包 `.accordion` | `<details><summary>证据明细</summary><p>…</p></details>` |
 | `details[data-long-details]` | 长明细：吸顶标题、表尾收起并返回标题 | 见下方「长折叠块」 |
-| `.tabs` | 标签页：`[role=tablist]` + `[role=tab]` + `[role=tabpanel]` | 结构按 WAI-ARIA tabs 写 |
+| `.tabs` | 同一问题的不同视图，支持左右键、Home 和 End | 在 `[role=tablist]` 中用 `button[role=tab]`，将每个按钮的 `aria-controls` 指向对应 `[role=tabpanel]` 的 id。用 `aria-selected="true"` 标明默认页。面板在原稿中全部可见，打印与 Markdown 保留全部内容。 |
+| `.dropdown-menu` | 由按钮打开的操作菜单，支持上下键和 Escape | 用 `<button popovertarget="actions">` 打开 `<div id="actions" popover role="menu">`。每项用 `button[role=menuitem]`，由页面绑定具体动作。 |
+| `pre > code` | 代码换行和复制，按钮位于代码上方 | `<pre data-wrap="on"><code>…</code></pre>`。并排草稿与源码见[阅读布局](reading-layouts.md)。 |
 
 `.board` / `.lane` 原本只在 `body[data-recipe="triage-board"]` 下有布局（横向滚动、顶部色线），`.smh-board` 是不依赖配方的版本。配方前缀的类（`.comparison-grid`、`.milestone-spine`、`.incident-timeline`、`.request-path` 等）只在对应 `data-recipe` 下生效，换配方前先确认。
 
@@ -70,8 +72,14 @@
 | 类 | 用途 | 最小片段 |
 | --- | --- | --- |
 | `.table-container` > `table.table` | 明细表；容器负责横向滚动，宽表必须包 | `<div class="table-container"><table class="table">…</table></div>` |
-| `table.sortable` | 点表头排序，数字按数值 | `<table class="table sortable">` |
+| `table.sortable` | 点击表头或按 Enter、空格切换排序，数字按数值 | `<table class="table sortable">` |
+| `table[data-find-rows]` | 页内查找，打印与 Markdown 默认保留全表 | `<table class="table sortable" data-find-rows>` |
+| `table[data-find-rows][data-preview-rows]` | 长表先显示指定条数，展开后可在中途收起 | `<table class="table sortable" data-find-rows data-preview-rows="6">` |
 | `progress` | 表格里的比率条，原生元素，打印保留底色 | `<td><progress max="100" value="12.5">12.5%</progress></td>` |
+
+**长表预览。** 需要查找的长表直接展示表头和前几行。用 `data-preview-rows` 指定正整数，先把最重要的记录排在前面。查找和排序作用于全表，预览跟随结果更新。结果不超过预览条数时隐藏按钮。展开后收起按钮停在屏幕底部，收起后可接着读下一节。打印和 Markdown 不受预览条数限制。关闭脚本时显示全表。
+
+**筛选摘录。** 需要让读者单独交付筛选结果时，用 `data-find-rows="excerpt"`。输入查询词后勾选「仅交付匹配行」，打印和 Markdown 会一起保留查询词、命中数与匹配行。零命中时只保留表头和筛选说明。清空查询后恢复全表并取消勾选。[Git 清单样例](../examples/reports/README.md)涵盖这两种交付范围。
 
 比较两个时期或组别时，给三列表加 `data-compare-max`，第一列是对象，后两列是同单位非负数。每个值只写在单元格一次，底板为两列生成等宽刻度，读屏、无 JS、打印和 Markdown 都能读原数。比例表通常用 100 作上限；金额等用明确的共同上限，在表题或紧邻的文字中标单位。缺值、超上限、单位混写或合并单元格时整表显示原数。
 
@@ -93,7 +101,7 @@
 
 整表选一种写法：非负数（`12.5`）、百分数（`62.5%`）或同分母分数（`9/20`）。例如 `<table class="table" data-compare-max="20" data-compare-view="panels">` 下的 `9/20` 占轨道的 45%。分数的整数分母须等于共同上限。用 `<caption>` 说明单位和分母，在表后标注来源。
 
-读者可用「原始数据表」切换图表，打印保留所选视图，Markdown 始终导出原表。关闭脚本、缺值、超上限、单位混写、分母不同或有合并单元格时，直接显示整张表。带合计行（`tfoot`）、排序或行查找的表也使用原表。
+读者可点击「原始数据表」核对原数，再点「返回图表」。两个视图共用标题、外框和固定位置的切换按钮。系统开启减少动态效果时直接切换。打印保留所选视图，Markdown 始终导出原表。关闭脚本、缺值、超上限、单位混写、分母不同或有合并单元格时，直接显示整张表。带合计行（`tfoot`）、排序或行查找的表也使用原表。
 
 ## 图
 

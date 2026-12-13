@@ -55,6 +55,7 @@ class EvidenceTest(unittest.TestCase):
 <template><code>src/absent.pl:5</code></template>''', '-o', str(self.output))
         self.assertEqual(result.returncode, 0, result.stderr)
         page = self.output.read_text()
+        self.assertIn('<pre data-wrap="on"><code class="smh-excerpt">', page)
         self.assertIn('data-line="2">&lt;b&gt;</span>', page)
         self.assertIn('data-line="3"></span>', page)
         self.assertIn('data-line="4">+++line</span>', page)

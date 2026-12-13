@@ -26,6 +26,7 @@ English · [简体中文](README.zh-CN.md)
 | 🌗 | **Light / dark / system theme** | Three-state switch in the top bar; choice is remembered in `localStorage`. Printing always uses the light palette. |
 | 🧭 | **Auto table of contents** | Section links on wide screens; a keyboard-accessible section picker on narrow screens. |
 | ↕️ | **Sortable tables** | Add `class="sortable"` to a `<table>`; click or press Enter on a header. Understands `1,200`, `30%`, `12×`, and sorts Chinese with `localeCompare`. |
+| | **Long tables** | Use `data-find-rows data-preview-rows="6"` to show six rows at first. Readers can expand and collapse the list. Search and sorting cover every row. Print and Markdown include the full table by default. |
 | 📋 | **Copy as Markdown** | One click exports the page content to Markdown on the clipboard. |
 | 🧩 | **Code block toolbar** | Wrap / copy buttons on every `pre > code`. |
 | | **Git evidence** | Embed source lines from a pinned commit, validate inline `path:line` references, and show a real unified diff between two commits. [Draft syntax and commands](references/git-evidence.md). |

@@ -65,6 +65,182 @@ class ReadingTest(unittest.TestCase):
         ev("find.value='absent'; find.dispatchEvent(new Event('input'))")
         self.assertIn('没有匹配', ev("document.querySelector('.row-finder output').textContent"))
 
+    def test_lookup_excerpt_and_clear_are_local_to_one_table(self):
+        table = ('<div class="table-container"><table class="table sortable" data-find-rows="excerpt">'
+                 '<thead><tr><th>记录</th><th>数量</th></tr></thead>'
+                 '<tbody><tr><td>R001</td><td>10</td></tr><tr><td>R002</td><td>2</td></tr></tbody></table></div>')
+        page = self.panel_page(table + table.replace('="excerpt"', '').replace('R00', 'B00'))
+        for width in (390, 1440):
+            SHOT['render'](self.cdp, page.as_uri(), 'light', width, False, 1)
+            ev = self.cdp.eval
+            ev("""const input=document.querySelector('.row-search input'), choice=document.querySelector('.row-finder [type=checkbox]');
+                const search=q=>{input.value=q;input.dispatchEvent(new Event('input'))};
+                document.querySelector('th:last-child').click();search('R002')""")
+            self.assertEqual(ev("document.querySelectorAll('.row-finder [type=checkbox]').length"), 1)
+            self.assertEqual(re.findall(r'R\d{3}', ev('showMeMarkdown()')), ['R002', 'R001'])
+            ev('choice.click()')
+            md = ev('showMeMarkdown()')
+            self.assertIn('查询“R002” · 1 / 2 条', md)
+            self.assertNotIn('R001', md)
+            self.assertIn('B001', md)
+            self.assertNotIn('仅交付匹配行', md)
+            self.cdp.call('Emulation.setEmulatedMedia', media='print')
+            self.assertEqual(ev("Array.from(document.querySelectorAll('tbody tr')).filter(r=>r.offsetHeight).map(r=>r.cells[0].textContent)"),
+                             ['R002', 'B001', 'B002'])
+            self.cdp.call('Emulation.setEmulatedMedia', media='screen')
+            ev("search('absent')")
+            self.assertIn('0 / 2 条', ev('showMeMarkdown()'))
+            self.assertNotIn('R002', ev('showMeMarkdown()'))
+            ev("document.querySelector('.row-search button').click()")
+            self.assertTrue(ev("!choice.checked && !input.value && document.activeElement===input"))
+            self.assertNotIn('筛选摘录', ev('showMeMarkdown()'))
+            self.assertIn('R001', ev('showMeMarkdown()'))
+
+    def test_long_table_preview_follows_search_and_sort_without_truncating_exports(self):
+        rows = ''.join(f'<tr><td>R{i:02}</td><td>{i}</td></tr>' for i in range(51))
+        table = ('<div class="table-container"><table class="table sortable" data-find-rows="excerpt" '
+                 'data-preview-rows="6"><thead><tr><th>编号</th><th>数量</th></tr></thead>'
+                 f'<tbody>{rows}</tbody></table></div>')
+        page = self.panel_page(table + '<details open><summary>来源</summary>' +
+                               table.replace('data-preview-rows="6"', 'data-preview-rows="51"') + '</details>')
+        ev = self.cdp.eval
+        for width in (390, 1440):
+            SHOT['render'](self.cdp, page.as_uri(), 'light', width, False, 1)
+            ev("""const toggle=document.querySelector('.row-toggle'), field=document.querySelector('.row-search input');
+                const view=()=>[...document.querySelector('tbody').rows].filter(r=>r.offsetHeight).map(r=>r.cells[0].textContent);
+                const search=q=>{field.value=q;field.dispatchEvent(new Event('input'))};
+                const box=s=>document.querySelector(s).getBoundingClientRect()""")
+            self.assertEqual(ev('view()'), ['R00', 'R01', 'R02', 'R03', 'R04', 'R05'])
+            self.assertEqual(ev("document.querySelectorAll('.row-toggle').length"), 1)
+            self.assertEqual(ev("box('details .table-container').width"), ev("box('details').width"))
+            self.assertEqual(ev("box('details .table-container').x"), ev("box('details').x"))
+            ev("const col=document.querySelector('th:last-child');col.click();col.click()")
+            self.assertEqual(ev("view()"), ['R50', 'R49', 'R48', 'R47', 'R46', 'R45'])
+            ev("search('R01')")
+            self.assertEqual(ev("view()"), ['R01'])
+            self.assertTrue(ev("toggle.hidden"))
+            ev("search('R1');document.querySelector('.row-finder [type=checkbox]').click()")
+            self.assertEqual(len(ev("view()")), 6)
+            self.assertEqual(ev("showMeMarkdown().match(/R1[0-9]/g).length"), 20)
+            self.cdp.call('Emulation.setEmulatedMedia', media='print')
+            self.assertEqual(len(ev("view()")), 10)
+            self.assertEqual(ev("toggle.offsetHeight"), 0)
+            self.cdp.call('Emulation.setEmulatedMedia', media='screen')
+            ev("search('');toggle.focus();toggle.click();document.querySelector('tbody').rows[25].scrollIntoView({block:'center',behavior:'instant'})")
+            self.assertEqual(len(ev("view()")), 51)
+            self.assertTrue(ev("toggle.getBoundingClientRect().bottom===innerHeight"))
+            ev("toggle.click()")
+            self.assertTrue(ev("document.activeElement===toggle && toggle.getBoundingClientRect().top>=box('.page-chrome').bottom"))
+            self.assertEqual(len(ev("view()")), 6)
+            self.assertEqual(ev("showMeMarkdown().match(/R[0-9]{2}/g).length"), 102)
+            self.assertNotIn('展开全部', ev('showMeMarkdown()'))
+
+    def test_code_toolbar_and_clipboard_refusal(self):
+        code = "first line " * 12 + "\nlast line"
+        page = self.panel_page(f'<pre><code>{code}</code></pre>')
+        for width in (320, 1440):
+            SHOT['render'](self.cdp, page.as_uri(), 'dark', width, False, 1)
+            ev = self.cdp.eval
+            ev("""const bar=document.querySelector('.code-tools'), source=document.querySelector('pre > code');
+                navigator.clipboard.writeText=async()=>{throw new Error('denied')};document.execCommand=()=>false""")
+            self.assertLessEqual(ev('bar.getBoundingClientRect().bottom'), ev('source.getBoundingClientRect().top'))
+            self.assertLessEqual(ev('document.documentElement.scrollWidth'), width)
+            ev('bar.firstElementChild.click()')
+            self.assertTrue(ev("source.scrollWidth===source.clientWidth && bar.firstElementChild.ariaPressed==='true'"))
+            for selector, expected in (('.code-tools button:last-child', code), ('[data-copy-md]', ev('showMeMarkdown()'))):
+                ev(f'document.querySelector("{selector}").click()')
+                self.assertEqual(ev("""(()=>{const a=document.querySelector('dialog[open] textarea');
+                    return a.value.slice(a.selectionStart,a.selectionEnd)})()"""), expected)
+                self.assertNotIn('已复制', ev('bar.textContent'))
+                self.assertEqual(ev("document.querySelector('[data-copy-md]').ariaLabel"), '复制为 Markdown')
+                ev("document.querySelector('dialog[open] button').click()")
+            self.assertNotIn('换行', ev('showMeMarkdown()'))
+
+    def test_controls_keep_the_reading_measure_and_touch_targets(self):
+        for width, left, measure in ((320, 16, 288), (390, 16, 358), (1366, 78, 1088), (1440, 64, 1088)):
+            self.render(width)
+            ev = self.cdp.eval
+            self.assertEqual(ev("const docBox=document.querySelector('#doc').getBoundingClientRect();[docBox.x,docBox.width]"),
+                             [left, measure])
+            self.assertEqual(ev("['.page-chrome','.theme-switch','.row-search input'].map(s=>document.querySelector(s).offsetHeight)"),
+                             [55, 34, 38])
+            if width >= 1366:
+                self.assertGreaterEqual(ev("document.querySelector('.toc').getBoundingClientRect().x"), left + measure)
+            else:
+                self.assertTrue(ev("Array.from(document.querySelectorAll('.chrome-actions button,.toc-jump')).every(b=>b.offsetWidth>=44 && b.offsetHeight>=44)"))
+            try:
+                ev("document.querySelector('[data-theme-set=dark]').click()")
+                self.assertEqual(ev("document.querySelector('.theme-switch [aria-pressed=true]').dataset.themeSet"), 'dark')
+                self.assertEqual(ev("getComputedStyle(document.body).backgroundColor"), 'rgb(28, 28, 26)')
+            finally:
+                ev("document.querySelector('[data-theme-set=system]').click()")
+
+    def test_touch_toolbar_keeps_a_long_title_clear_of_compact_controls(self):
+        self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=True)
+        try:
+            self.render(1366)
+            ev = self.cdp.eval
+            ev("const title=document.querySelector('.chrome-title');title.textContent='长报告标题'.repeat(30)")
+            self.assertTrue(ev("document.body.matches('.toc-side.toc-compact')"))
+            self.assertLess(ev("title.getBoundingClientRect().right"),
+                            ev("document.querySelector('.chrome-actions button').getBoundingClientRect().left"))
+        finally:
+            self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=False)
+
+    def test_range_fill_follows_form_reset(self):
+        page = self.panel_page('<form><input type="range" min="1" max="5" value="2"></form>')
+        SHOT['render'](self.cdp, page.as_uri(), 'light', 390, False, 1)
+        ev = self.cdp.eval
+        ev("const slider=document.querySelector('input[type=range]'); slider.value=4; "
+           "slider.dispatchEvent(new Event('input',{bubbles:true}))")
+        self.assertEqual(ev("slider.style.getPropertyValue('--slider-value')"), '75%')
+        ev("slider.form.reset(); new Promise(r=>requestAnimationFrame(r))")
+        self.assertEqual(ev("[slider.value,slider.style.getPropertyValue('--slider-value')]"), ['2', '25%'])
+
+    def test_menu_keyboard_and_focus_return(self):
+        page = self.panel_page("""<div class="dropdown-menu">
+            <button id="trigger" popovertarget="actions">操作</button>
+            <div id="actions" role="menu" popover>
+              <button role="menuitem">查阅</button><button role="menuitem" disabled>发布</button>
+              <button role="menuitem">复制</button>
+            </div></div>""")
+        SHOT['render'](self.cdp, page.as_uri(), 'light', 390, False, 1)
+        ev = self.cdp.eval
+        ev("const trigger=document.querySelector('#trigger'); trigger.focus(); trigger.click(); "
+           "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        self.assertEqual(ev('document.activeElement.textContent'), '查阅')
+        for key, code, label in (('ArrowUp', 38, '复制'), ('ArrowDown', 40, '查阅'), ('Escape', 27, '操作')):
+            for kind in ('keyDown', 'keyUp'):
+                self.cdp.call('Input.dispatchKeyEvent', type=kind, key=key, code=key, windowsVirtualKeyCode=code)
+            self.assertEqual(ev('document.activeElement.textContent'), label)
+        self.assertFalse(ev("!!document.querySelector(':popover-open')"))
+
+    def test_tabs_keyboard_and_export(self):
+        page = self.panel_page("""<div class="tabs"><div role="tablist">
+            <button role="tab" aria-controls="a" aria-selected="true">当前</button>
+            <button role="tab" aria-controls="b">历史</button></div>
+            <section role="tabpanel" id="a"><p>当前记录</p></section>
+            <section role="tabpanel" id="b"><p>历史记录</p></section></div>""")
+        SHOT['render'](self.cdp, page.as_uri(), 'light', 390, False, 1)
+        ev = self.cdp.eval
+        ev("const tabs=document.querySelectorAll('[role=tab]');tabs[0].focus()")
+        before = ev('showMeMarkdown()')
+        self.assertIn('当前记录', before)
+        self.assertIn('历史记录', before)
+        self.cdp.call('Input.dispatchKeyEvent', type='keyDown', key='ArrowRight', code='ArrowRight', windowsVirtualKeyCode=39)
+        self.assertTrue(ev("document.activeElement===tabs[1] && tabs[1].ariaSelected==='true' && !document.querySelector('#a').offsetWidth"))
+        self.assertEqual(ev('showMeMarkdown()'), before)
+        self.cdp.call('Emulation.setEmulatedMedia', media='print')
+        self.assertTrue(ev("Array.from(document.querySelectorAll('[role=tabpanel]')).every(p=>p.offsetHeight)"))
+
+    def test_missing_tab_panel_does_not_disable_other_controls(self):
+        page = self.panel_page("""<div class="tabs"><div role="tablist">
+            <button role="tab" aria-controls="missing">未生成的面板</button></div></div>
+            <pre><code>行号 17</code></pre>""")
+        SHOT['render'](self.cdp, page.as_uri(), 'light', 390, False, 1)
+        self.assertTrue(self.cdp.eval("!!document.querySelector('.code-tools')"))
+        self.assertIn('行号 17', self.cdp.eval('showMeMarkdown()'))
+
     def test_real_pdf_keeps_long_token_and_rightmost_cell(self):
         if not shutil.which('pdftotext') and sys.platform != 'darwin':
             self.skipTest('PDF text readback requires pdftotext or macOS PDFKit')
@@ -134,10 +310,16 @@ class ReadingTest(unittest.TestCase):
             self.assertEqual(md.count('16/20'), 2)
             self.assertEqual(md.count('完成数 / 每项 20 个模拟实例'), 1)
             self.assertNotIn('原始数据表', md)
-            ev("document.querySelector('.smh-panel-toolbar button').focus()")
+            ev("""const toggle=document.querySelector('.smh-panel-toolbar button');toggle.focus();
+                const position=()=>{const r=toggle.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}""")
+            before = ev("position()")
             for kind in ('keyDown', 'keyUp'):
                 self.cdp.call('Input.dispatchKeyEvent', type=kind, key=' ', code='Space', windowsVirtualKeyCode=32)
             self.assertTrue(ev("document.querySelector('main table').offsetWidth>0 && !document.querySelector('.smh-panel-plot').offsetWidth"))
+            self.assertEqual(ev("document.querySelector('.smh-panel-toolbar button').textContent"), '返回图表')
+            self.assertEqual(ev('position()'), before)
+            self.assertTrue(ev("document.activeElement===toggle"))
+            self.assertEqual(ev("document.querySelector('.smh-panel-frame').getAnimations().length"), 0)
             self.assertEqual(ev('showMeMarkdown()'), md)
             ev("document.querySelector('.smh-panel-toolbar button').click()")
             self.cdp.call('Emulation.setEmulatedMedia', media='print')
@@ -227,13 +409,14 @@ class ReadingTest(unittest.TestCase):
         four = ('<section><h2>四组对比</h2><div class="table-container">'
                 '<table class="table" data-compare-max="100" data-compare-view="panels"><caption>四组</caption>'
                 '<thead><tr><th>任务</th><th>前</th><th>后</th></tr></thead><tbody>'
-                '<tr><th>A</th><td>62%</td><td>41%</td></tr><tr><th>B</th><td>16%</td><td>30%</td></tr>'
+                '<tr><th>名称换行的第一组任务，仍与其余三组对齐</th><td>62%</td><td>41%</td></tr>'
+                '<tr><th>B</th><td>16%</td><td>30%</td></tr>'
                 '<tr><th>C</th><td>7%</td><td>16%</td></tr><tr><th>D</th><td>31%</td><td>11%</td></tr>'
                 '</tbody></table></div></section>')
         single = ('<section><h2>单系列</h2><div class="table-container">'
                   '<table class="table" data-compare-max="90" data-compare-view="panels"><caption>工单</caption>'
                   '<thead><tr><th>预算</th><th>已解决</th></tr></thead><tbody>'
-                  '<tr><th>6,000</th><td>37/90</td></tr><tr><th>40,000</th><td>90/90</td></tr>'
+                  '<tr><th>6,000</th><td>37/90</td></tr><tr><th>40,000</th><td>89.123456/90</td></tr>'
                   '</tbody></table></div></section>')
         prose = ('<div class="reading-grid"><section><h2>短栏</h2><p>短段。</p><p class="src">来源甲</p></section>'
                  '<section><h2>长栏</h2><p>' + '说明文字。' * 35 + '</p><p class="src">来源乙</p></section></div>')
@@ -245,6 +428,9 @@ class ReadingTest(unittest.TestCase):
             tops = ev("Array.from(document.querySelector('.smh-panel-grid[data-panels=\"4\"]').children, el=>el.offsetTop)")
             self.assertEqual(len(set(tops)), expected_rows)
         SHOT['render'](self.cdp, page.as_uri(), 'light', 1440, False, 1)
+        first = ev("""Array.from(document.querySelectorAll('[data-panels="4"] > div'),
+            el=>el.querySelector('progress').getBoundingClientRect().top)""")
+        self.assertEqual(len(set(first)), 1)
         bars = ev("Array.from(document.querySelectorAll('[data-series-count=\"1\"] progress'), p=>{const r=p.getBoundingClientRect();return [r.left,r.top,r.width]})")
         self.assertEqual(len(bars), 2)
         self.assertAlmostEqual(bars[0][0], bars[1][0], delta=1)
