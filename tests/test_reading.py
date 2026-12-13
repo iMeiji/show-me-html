@@ -352,6 +352,34 @@ class ReadingTest(unittest.TestCase):
             self.cdp.call('Emulation.setEmulatedMedia', media='print')
             self.assertTrue(ev("document.querySelector('.smh-panel-plot').offsetWidth>0 && !document.querySelector('.smh-panel-toolbar button').offsetWidth"))
 
+    def test_panel_reversal_starts_at_the_visible_height(self):
+        page = self.panel_page((ROOT / 'examples/shared-scale.fragment.html').read_text())
+        ev = self.cdp.eval
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                SHOT['render'](self.cdp, page.as_uri(), 'light', width, False, 1)
+                # render() disables motion for screenshots. Exercise the interruptible transition.
+                self.cdp.call('Emulation.setEmulatedMedia', media='screen', features=[
+                    {'name': 'prefers-reduced-motion', 'value': 'no-preference'}])
+                self.assertTrue(ev("""const frame = document.querySelector('.smh-panel-frame');
+                    const toggle = frame.querySelector('.smh-panel-toolbar button');
+                    const height = () => frame.getBoundingClientRect().height;
+                    const chart = height();
+                    toggle.click();
+                    const [outgoing] = frame.getAnimations();
+                    outgoing?.pause();
+                    !!outgoing"""), 'Switching to the table should animate the panel height')
+                start, midway, reversed_at = ev("""
+                    outgoing.currentTime = outgoing.effect.getTiming().duration / 2;
+                    const visible = height();
+                    toggle.click();
+                    const returning = frame.getAnimations();
+                    [chart, visible, height()]""")
+                self.assertGreater(abs(midway - start), 1)
+                self.assertAlmostEqual(reversed_at, midway, delta=0.1, msg='Reversing must not jump')
+                self.assertEqual(ev('returning.length'), 1, 'Cancel the previous height animation')
+                self.assertEqual(ev('returning[0].finish(); height()'), start)
+
     def test_panel_validation_is_atomic_and_no_script_keeps_table(self):
         sample = (ROOT / 'examples/shared-scale.fragment.html').read_text()
         table = re.search(r'<table .*?</table>', sample, re.S).group()
