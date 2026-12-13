@@ -57,6 +57,8 @@ A report generated with this skill, in both themes:
 
 Want to see the base itself? Open [`assets/skeleton.html`](assets/skeleton.html) directly in a browser. For a finished page, see [`assets/example-claude-code-review.html`](assets/example-claude-code-review.html) — a sample report on how the Claude Code team does code review (the screenshots above are taken from it).
 
+[Compare the December 2026 snapshot and rerun the article acceptance case](examples/claude-code-review/README.md) with the same source URL. The offline checks work on the archived report or a new candidate.
+
 ## 📦 Install
 
 ### Recommended: `npx skills`

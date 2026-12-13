@@ -57,6 +57,8 @@
 
 想看底板本身？直接用浏览器打开 [`assets/skeleton.html`](assets/skeleton.html)。成品效果见 [`assets/example-claude-code-review.html`](assets/example-claude-code-review.html)，是一份解读 Claude Code 团队代码评审做法的示例报告，上面的截图就取自它。
 
+[对照 2026 年 12 月成品，复跑文章解读验收用例](examples/claude-code-review/README.md)。同一条原文 URL 用于重新生成，离线检查可分别验证存档和新成品。
+
 ## 📦 安装
 
 ### 推荐：`npx skills`
