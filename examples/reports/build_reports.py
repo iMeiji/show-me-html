@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the three example reports from the current skeleton and pinned Git data."""
+"""Build the offline report examples from the working template."""
 
 import argparse
 import re
@@ -24,12 +24,13 @@ def git(*args):
     )
 
 
-def render_page(skeleton, title, body, reading=None):
+def render_page(skeleton, title, body, reading=None, review_id=None):
     reading_attr = f' data-reading="{reading}"' if reading else ''
+    review_attr = f' data-review-id="{escape(review_id, quote=True)}"' if review_id else ''
     replacements = (
         (r'<title>.*?</title>', f'<title>{escape(title)}</title>'),
         (r'<span class="chrome-title">.*?</span>', f'<span class="chrome-title">{escape(title)}</span>'),
-        (r'<main id="doc">.*?</main>', f'<main id="doc"{reading_attr}>\n{body.rstrip()}\n</main>'),
+        (r'<main id="doc">.*?</main>', f'<main id="doc"{reading_attr}{review_attr}>\n{body.rstrip()}\n</main>'),
     )
     for pattern, replacement in replacements:
         skeleton, count = re.subn(pattern, lambda _: replacement, skeleton, flags=re.S)
@@ -83,7 +84,9 @@ def lookup_body():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output_dir', type=Path, help='directory for the three generated HTML files')
+    parser.add_argument('output_dir', type=Path, help='directory for the generated HTML files')
+    parser.add_argument('--developer-article', action='store_true',
+                        help='use the developer article layout for the overflow postmortem')
     args = parser.parse_args()
 
     skeleton = (REPO / SKELETON).read_text(encoding='utf-8')
@@ -101,7 +104,31 @@ def main():
         page = render_page(skeleton, title, body, reading)
         if reading == 'verify':
             page = evidence['Draft'](page, snapshot).render()
+        if args.developer_article and reading == 'explain':
+            # Keep the existing measurements and commands as the body of the article.
+            body = body.split('</section>', 1)[1]
+            for anchor in ('cause', 'measurement', 'replay'):
+                body = body.replace('<section>', f'<section id="{anchor}">', 1)
+            page = render_page(skeleton, title, body, reading)
+            developer_article = runpy.run_path(str(HERE / 'developer_article.py'))['developer_article']
+            page = developer_article(
+                page, title=title, lead='复核同一张表修复前后的右缘。',
+                category='布局复盘',
+                metadata=[('作者', 'show-me-html'), ('分类', '布局复盘'),
+                          ('修复提交', FIX[:7]), ('实测视口', '390 px')],
+                links=[('H', '开头', '#dev-cover'), ('C', '原因', '#cause'),
+                       ('M', '测量', '#measurement'), ('R', '复跑', '#replay')],
+            )
         pages.append((name, page))
+
+    body = (HERE / 'architecture-review.fragment.html').read_text(encoding='utf-8')
+    render_diagram = runpy.run_path(str(HERE / 'review_diagrams.py'))['render_diagram']
+    for diagram in ('modules', 'phases'):
+        body = body.replace(f'<!-- diagram:{diagram} -->', render_diagram(diagram))
+    pages.append(('architecture-review.html', render_page(
+        skeleton,
+        '先治理后台 ANR，再拆语聊房', body, 'compare', 'android-architecture-2026-12-10-v1'
+    )))
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stamp = date.today().isoformat()

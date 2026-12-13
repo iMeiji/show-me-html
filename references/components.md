@@ -103,6 +103,23 @@
 
 读者可点击「原始数据表」核对原数，再点「返回图表」。两个视图共用标题、外框和固定位置的切换按钮。系统开启减少动态效果时直接切换。打印保留所选视图，Markdown 始终导出原表。关闭脚本、缺值、超上限、单位混写、分母不同或有合并单元格时，直接显示整张表。带合计行（`tfoot`）、排序或行查找的表也使用原表。
 
+### 趋势、参考线和异常
+
+等间隔的时间序列用 `data-compare-view="trend"`。一行一个时期，按时间从早到晚写，第一列为时期，后面每列为一个系列。格内写非负数或百分数，单位统一。趋势线按实际数值绘制，图例显示末期的精确值。需要强调的系列在列头加 `data-compare-focus`，默认突出首个系列。「原始数据表」可切换到精确数据。从页首直接打印图表视图会得到趋势及全表，Markdown 包含每个原数。
+
+```html
+<table class="table" data-compare-max="7" data-compare-view="trend">
+  <caption>月均 ANR 率。用户感知 ANR 参考线 <span data-compare-reference>0.47%</span></caption>
+  <thead><tr><th>月份</th><th>全量 ANR</th><th data-compare-focus>用户感知 ANR</th></tr></thead>
+  <tbody><tr><th>2026-10</th><td>5.67%</td><td>2.15%</td></tr>
+         <tr><th>2026-11</th><td>5.52%</td><td>1.86%</td></tr></tbody>
+</table>
+```
+
+参考线也可用于 `panels`。例如模块体量用万行为单位，表题写 `五个 Feature 合计 <span data-compare-reference>22.2</span> 万行`。标记内的数字使用与数据相同的单位，其余解释放在标记外。表题、参考线、打印和 Markdown 中的参考值都取自这一处。
+
+要标记“末列高于第一数值列”的异常，在 `panels` 表上加 `data-compare-flag="last-above-first"`。例如表头写「模块 / Kotlin 编译 / Stub 生成」，表题说明单位为秒、Stub 耗时超过编译时标为异常。超出的行才用主题色强调末列，并在模块名后显示「异常」。相等不标记，导出的表格和打印也带有对应行名与标记。
+
 ## 图
 
 | 类 | 用途 | 最小片段 |

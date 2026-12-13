@@ -1,0 +1,196 @@
+<section id="overview" data-annotate>
+  <p class="eyebrow">Android 架构评审 · 2026 年 12 月 10 日方案</p>
+  <h1>先治理后台 ANR，再拆语聊房</h1>
+  <p class="lede">后台广播是应用无响应（ANR）的治理起点。构建侧先修缓存，在小模块验证新注解处理器 KSP，等增量编译达标再拆语聊房。</p>
+  <p>评审需要负责人决定五件事：马甲包、系统版本下限、重构带宽、存量界面和模块所有权。可直接前往<a href="#decisions">五道拍板题</a>。</p>
+  <p class="src">来源为《audiochat-android 未来 12–18 个月深度重构与架构演进方案》。下文的实验观测取自原报告；目标、收益预期和作者建议仍属提案。</p>
+</section>
+<section id="experiments" data-annotate>
+  <h2>六项实验分别支持什么决定？</h2>
+  <p>配置缓存实验先后改变了两处条件。KSP 实验只验证了一个业务模块。两项结果支持先后次序，推广前还要在下一批模块复测。</p>
+  <div class="reading-grid">
+    <section>
+      <h3>关掉 Jetifier 会卡在哪里？</h3>
+      <p><strong>方法</strong>　扫描本地 JAR/AAR，再关闭 Jetifier 编译。</p>
+      <p><strong>观测</strong>　32 个模块的检查均通过，实际编译仍被一个旧 AAR 阻塞；替换其接口后，560 个任务编译通过。</p>
+      <p><strong>裁决</strong>　先替换该依赖，再关闭 Jetifier。</p>
+    </section>
+    <section>
+      <h3>配置缓存为何没有复用？</h3>
+      <p><strong>方法</strong>　用 providers.exec 替换三处配置期调用，并把变化依赖的缓存期从 0 秒调到 24 小时，再连续构建。</p>
+      <p><strong>观测</strong>　违规从 15 项降为 0。配置期调用已调整后，缓存期仍为 0 秒时会重新计算。改为 24 小时后命中缓存，空跑从 10 秒降到 1 秒。复用时还发现旧 KAPT 的增量失败风险。</p>
+      <p><strong>裁决</strong>　先修调用与缓存期，CI 显式刷新依赖；KAPT 清零后再开全局严格模式。</p>
+    </section>
+    <section>
+      <h3>资源标识迁移先动哪些模块？</h3>
+      <p><strong>方法</strong>　开启非传递 R 类编译核心模块，并普查跨模块资源引用。</p>
+      <p><strong>观测</strong>　9 个业务库和 4 个基础库通过；UI 基础库有 6 处编译错误。非 final 资源 ID 的阻塞集中在 app。</p>
+      <p><strong>裁决</strong>　先迁子库。清除 app 的旧绑定与 switch 引用后，再更改对应开关。</p>
+    </section>
+    <section>
+      <h3>哪些规则挡住 R8 收紧？</h3>
+      <p><strong>方法</strong>　检查 274 条保留规则和按名称读取应用资源的调用。</p>
+      <p><strong>观测</strong>　定位到 18 条需审计的裸保留规则，另有 2 处动态查找自有资源。</p>
+      <p><strong>裁决</strong>　先补规则和资源保留声明，按开关灰度；收益以发布包测量为准。</p>
+    </section>
+    <section>
+      <h3>编译慢能靠继续加堆解决吗？</h3>
+      <p><strong>方法</strong>　在全量编译后取样两个守护进程的 RSS，再修改一行代码测增量任务。</p>
+      <p><strong>观测</strong>　观测时两进程合计 4.12 GB；一次增量耗时 27 秒，其中 KAPT 占 13.62 秒。</p>
+      <p><strong>裁决</strong>　用更小堆上限复测，并优先处理注解处理链；单次 RSS 不能代表峰值。</p>
+    </section>
+    <section>
+      <h3>Hilt 能先在小模块转 KSP 吗？</h3>
+      <p><strong>方法</strong>　选取有 23 处 Hilt 注解且没有 ButterKnife 的模块，替换处理器，复跑干净构建与单行增量。</p>
+      <p><strong>观测</strong>　该模块编译通过且不再有 KAPT 任务，核心增量编译由 16.82 秒降至 6.16 秒。</p>
+      <p><strong>裁决</strong>　先移除零注解库的 KAPT，再迁 Hilt 业务库，最后迁 app。</p>
+    </section>
+  </div>
+  <p class="src">原报告的隔离工作树实验，2026-12-10，提交 b15d475c12。数据用于解释原裁决，未在本轮重跑 Android 构建。</p>
+</section>
+<section id="cost" data-annotate>
+  <h2>哪几个模块生成 Stub 比 Kotlin 编译更慢？</h2>
+  <div class="table-container" tabindex="0" role="region" aria-label="模块明细">
+    <table id="compile" class="table table-numeric" data-compare-max="40" data-compare-view="panels" data-compare-flag="last-above-first">
+      <caption>编译耗时（秒）· Stub 高于同模块 Kotlin 时标为异常。</caption>
+      <thead><tr><th scope="col">模块</th><th scope="col">Kotlin</th><th scope="col">KAPT Stub</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">:app</th><td>35.4</td><td>24.5</td></tr>
+        <tr><th scope="row">:feature:me</th><td>10.8</td><td>17.4</td></tr>
+        <tr><th scope="row">:feature:base</th><td>11.4</td><td>11.8</td></tr>
+        <tr><th scope="row">:feature:moment</th><td>7.0</td><td>7.7</td></tr>
+        <tr><th scope="row">:feature:discover</th><td>6.9</td><td>7.5</td></tr>
+        <tr><th scope="row">:feature:home</th><td>6.4</td><td>7.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">原报告 J06，隔离工作树 Kotlin Build Report，2026-12-10。两列均为单个编译任务耗时。</p>
+</section>
+<section id="stability" data-annotate>
+  <h2>用户感知 ANR 与报告采用的红线差多远？</h2>
+  <p>用中间一列的用户感知 ANR 率对照虚线。全量 ANR 与崩溃率提供背景，三条序列均按月统计。</p>
+  <div class="table-container" tabindex="0" role="region" aria-label="月份明细">
+    <table id="vitals" class="table table-numeric" data-compare-max="7" data-compare-view="trend">
+      <caption>2025-11 至 2026-11 的月均占比 · 用户感知 ANR 参考线 <span data-compare-reference>0.47%</span>。</caption>
+      <thead><tr><th scope="col">月份</th><th scope="col">全量 ANR</th><th scope="col" data-compare-focus>感知 ANR</th><th scope="col">崩溃率</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">2025-11</th><td>5.17%</td><td>2.09%</td><td>0.77%</td></tr>
+        <tr><th scope="row">2025-12</th><td>5.66%</td><td>2.41%</td><td>0.90%</td></tr>
+        <tr><th scope="row">2026-01</th><td>5.53%</td><td>2.22%</td><td>0.73%</td></tr>
+        <tr><th scope="row">2026-02</th><td>5.05%</td><td>1.98%</td><td>0.62%</td></tr>
+        <tr><th scope="row">2026-03</th><td>5.18%</td><td>1.99%</td><td>0.63%</td></tr>
+        <tr><th scope="row">2026-04</th><td>5.85%</td><td>2.35%</td><td>0.68%</td></tr>
+        <tr><th scope="row">2026-05</th><td>5.92%</td><td>2.08%</td><td>0.58%</td></tr>
+        <tr><th scope="row">2026-06</th><td>5.87%</td><td>2.12%</td><td>0.64%</td></tr>
+        <tr><th scope="row">2026-07</th><td>6.30%</td><td>2.29%</td><td>0.64%</td></tr>
+        <tr><th scope="row">2026-08</th><td>5.95%</td><td>2.24%</td><td>0.62%</td></tr>
+        <tr><th scope="row">2026-09</th><td>5.36%</td><td>2.04%</td><td>0.73%</td></tr>
+        <tr><th scope="row">2026-10</th><td>5.67%</td><td>2.15%</td><td>0.76%</td></tr>
+        <tr><th scope="row">2026-11</th><td>5.52%</td><td>1.86%</td><td>0.87%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">原报告 J02，Play Vitals 日率按月汇总。台账覆盖 2025-11-26 至 2026-11-26，首尾两个月各只覆盖部分日期。0.47% 沿用附件的评审参考值。</p>
+  <h3>先看哪两类后台广播？</h3>
+  <div class="table-container" tabindex="0" role="region" aria-label="归因类别明细">
+    <table id="categories" class="table table-numeric" data-compare-max="100" data-compare-view="panels">
+      <caption>六类 ANR 占比 · 近 60 天、774,928 条上报，数量与占比沿用附件显示精度。</caption>
+      <thead><tr><th scope="col">归因类别</th><th scope="col">占上报总量</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">FCM 广播冷启唤醒（33.7万条）</th><td>43.5%</td></tr>
+        <tr><th scope="row">其他未归类 / 长尾（18.0万条）</th><td>23.2%</td></tr>
+        <tr><th scope="row">前台输入超时（感知主体）（8.8万条）</th><td>11.4%</td></tr>
+        <tr><th scope="row">DirectReply 回复广播（7.6万条）</th><td>9.8%</td></tr>
+        <tr><th scope="row">主线程慢操作（4.2万条）</th><td>5.4%</td></tr>
+        <tr><th scope="row">未知根因（nativePollOnce）（3.7万条）</th><td>4.8%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">原报告 J05，2026-09-28 至 2026-11-26。六类占比合计 98.1%，附件未交代余下约 1.9% 的归属。FCM 冷启与 DirectReply 是方案拟治理的两类广播。</p>
+</section>
+<section id="modules" data-annotate>
+  <h2>哪些依赖该从 app 迁出去？</h2>
+  <p>先核对手写代码分布，再看目标拓扑。虚线的合计对象是五个 Feature；图中列出的模块还包括 framework。</p>
+  <div class="table-container" tabindex="0" role="region" aria-label="模块明细">
+    <table id="size" class="table table-numeric" data-compare-max="32" data-compare-view="panels">
+      <caption>手写代码量（万行）· 五个 Feature 合计 <span data-compare-reference>22.2</span> 万行。</caption>
+      <thead><tr><th scope="col">模块</th><th scope="col">代码量（万行）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">:app</th><td>29.6</td></tr>
+        <tr><th scope="row">:feature:me</th><td>7.9</td></tr>
+        <tr><th scope="row">:framework:ui</th><td>7.2</td></tr>
+        <tr><th scope="row">:feature:base</th><td>6.7</td></tr>
+        <tr><th scope="row">:framework:model</th><td>6.2</td></tr>
+        <tr><th scope="row">:feature:chat</th><td>4.6</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="src">原报告 J01，全仓 Kotlin / Java 扫描，剔除 181,254 行 Wire 生成文件。合计组为 me、base、chat、home、discover。</p>
+  <!-- diagram:modules -->
+  <p class="src">原拓扑图把应用壳的愿景写成少于 3 万行。评审放行按原阶段表的 ≤ 3 万行执行。</p>
+</section>
+<section id="gates" data-annotate>
+  <h2>每一阶段什么时候放行，什么时候回退？</h2>
+  <p>路线图标出进入下一阶段的条件。阶段条目给出测量工具、放行目标，以及出现哪种信号时要切回哪条路径。</p>
+  <!-- diagram:phases -->
+  <div class="reading-grid">
+    <section>
+      <h3>Phase 0 · 后台广播与构建缓存</h3>
+      <p><strong>基线</strong>　M0–M2。Play Vitals 版本总 ANR 4.81%，感知 ANR 1.50%。DirectReply 7.6 万条，FCM 33.7 万条。配置缓存违规 15 项，空跑 10 秒，守护进程堆上限合计 24 GB。</p>
+      <p><strong>放行目标</strong>　总 ANR ≤ 2.2%，DirectReply 事件降 ≥ 95%，FCM 降 ≥ 60%。构建报告中缓存违规清零，空跑 ≤ 2 秒，两个守护进程的堆上限分别设为 6 GB 和 4 GB。补齐慢启动、慢渲染与真实首页完全显示耗时（TTFD）的基线。</p>
+      <p><strong>回退条件与动作</strong>　推送到达率下跌 &gt; 0.5% 或通知回复发送成功率下跌 &gt; 1%，回滚广播轻路径。出现离线构建依赖解析失败时，恢复 <code>--refresh-dependencies</code> 策略。</p>
+    </section>
+    <section>
+      <h3>Phase 1 · 清除 KAPT、分步开启 R8</h3>
+      <p><strong>基线</strong>　M2–M5。全仓 KAPT 累计 120.8 秒，语聊房改一行代码的增量构建耗时 27 秒。Debug 包有 49 个 DEX、90.1 万个方法。</p>
+      <p><strong>放行目标</strong>　Kotlin 构建报告中的 KAPT 任务清零。用 Gradle Profiler 验证非 ABI 改动的增量耗时 ≤ 10 秒且下降 ≥ 60%。用 apkanalyzer 核对发布包体积缩小 6%–10%、DEX 方法数下降 ≥ 12%，恢复 CI 单测和 Lint 门禁。</p>
+      <p><strong>回退条件与动作</strong>　R8 灰度期间，<code>NoSuchMethodError</code> 或 <code>Resources.NotFoundException</code> 崩溃新增 &gt; 0.02%，单独回退对应属性并补规则。Hilt KSP 造成依赖注入缺失时按模块回退。</p>
+    </section>
+    <section>
+      <h3>Phase 2 · 语聊房拆分与动效替换</h3>
+      <p><strong>基线</strong>　M5–M11。版本 4680 的感知 ANR 为 1.50%。全应用 2026 年 11 月的月均崩溃率为 0.87%。FrameSeq 与 Bitmap 聚类合计 9,226 条，WebView 聚类 6,415 条。app 有 29.6 万行，跨层提交占 44.0%。</p>
+      <p><strong>放行目标</strong>　Play Vitals 感知 ANR ≤ 0.45%，FrameSeq 与 Bitmap 聚类下降 ≥ 80%，WebView 聚类下降 ≥ 50%。RheaTrace 测得进房主线程阻塞 p90 ≤ 120 ms。app ≤ 10 万行，Git 跨层提交 ≤ 25%。</p>
+      <p><strong>回退条件与动作</strong>　进房成功率下跌 &gt; 0.2%、礼物动效首帧 p90 劣化 &gt; 15%，或单版本感知崩溃率上升 &gt; 0.1%，切回旧解码器或旧进房入口，当周复盘。</p>
+    </section>
+    <section>
+      <h3>Phase 3 · 固定边界与长期护栏</h3>
+      <p><strong>基线</strong>　M11–M18。app 为 29.6 万行，6 个 flavor 绑定全库。原报告的静态检查记录 EventBus 193、RxJava 23。</p>
+      <p><strong>放行目标</strong>　全仓静态检查确认 app ≤ 3 万行，RxJava 清零。真实首页冷启 TTFD p50/p90 较 Phase 0 基线降 ≥ 20%。Play Vitals 连续 28 天感知 ANR ≤ 0.40%，感知崩溃 ≤ 0.45%。</p>
+      <p><strong>回退条件与动作</strong>　连续两个双周超出已同意的重构带宽，或核心留存异常下滑，冻结剩余清理项，保留已上线护栏。原方案未给留存的数值阈值。</p>
+    </section>
+  </div>
+  <p class="src">原报告路线与验收表节选。灰度观察来自 Play Vitals、构建报告、RheaTrace 和业务埋点；上述阈值为方案目标，尚待负责人确认。</p>
+</section>
+<section id="decisions" data-annotate>
+  <h2>还有哪五项需要负责人决定？</h2>
+  <p>每题列出原方案的建议及选项后果。工期、包体、编译速度和治理收益均为作者预估，仍待试点或线上测量。请按实际决定选择，尚未决定的题可留空。</p>
+  <fieldset data-decision="maja-strategy">
+    <legend>1. 多马甲包变体（koko / yoko / yohotv / huawei / samsung）未来 12–18 个月如何定位？</legend>
+    <label><input type="radio" name="maja-strategy" value="a" data-suggested> 方案 A：保留马甲，从 29 子库剥离 flavor 并收拢至独立发包流水线<small>不影响马甲营收；能显著降子库变体配置开销，需投入 ~3 周做资源/源码归拢（Phase 3 落地）</small></label>
+    <label><input type="radio" name="maja-strategy" value="b"> 方案 B：下线低 ROI 马甲（如 yohotv / samsung / 某单个马甲），仅保留主包 + 1–2 个高收益马甲<small>直接删除对应 flavor 源码（如 yoko 162 文件、koko 106 文件、yohotv 45 文件），构建与测试矩阵立减一半</small></label>
+    <label><input type="radio" name="maja-strategy" value="c"> 方案 C：维持现状（全库 6 flavors + 全量 junk-code / ImageProcessor）<small>零产品协调成本，但永久背负多变体配置税，且无法在 BaselineProfile / CI 中覆盖非 gp 变体</small></label>
+  </fieldset>
+  <fieldset data-decision="minsdk-floor">
+    <legend>2. minSdk（当前 24 / Android 7.0）与 32 位低端机覆盖底线如何划定？</legend>
+    <label><input type="radio" name="minsdk-floor" value="a" data-suggested> 方案 A：维持 minSdk 24，对 API 24–27 与 32 位机实施显式性能降级<small>保住新兴市场低端机 DAU；同时切断 Thread-OOM、NativeBitmap、libpag ColorSpace stub 等低端机专属崩卡</small></label>
+    <label><input type="radio" name="minsdk-floor" value="b"> 方案 B：12 个月内将 minSdk 升至 28（Android 9.0），并评估 Google Play 仅发布 arm64-v8a<small>彻底告别 32 位虚拟地址 OOM、原生 ImageDecoder 全量可用、删 libpag Android 7 shim 与 NativeBitmap、APK 体积直降 ~13.5 MB；代价是放弃 Android 7–8 与纯 32 位存量用户</small></label>
+    <label><input type="radio" name="minsdk-floor" value="c"> 方案 C：保持 minSdk 24 且不做低端机体验分级<small>产品体验一致，但 Phase 2 的 ANR/OOM 达标难度大幅上升，32 位机持续拖累全盘 Vitals 分数</small></label>
+  </fieldset>
+  <fieldset data-decision="refactor-bandwidth">
+    <legend>3. 能否接受阶段性需求减速，换取 Phase 1–2 的架构重构带宽？</legend>
+    <label><input type="radio" name="refactor-bandwidth" value="a" data-suggested> 方案 A：每双周固定 25%–30% 重构配额（2–3 人专职底盘组并行推进）<small>对业务节奏冲击可控；Phase 0–2 需 11 个月按节奏渐进落地，依赖严格的 CI 护栏防新债回流</small></label>
+    <label><input type="radio" name="refactor-bandwidth" value="b"> 方案 B：设立 1 个月专项治理冲刺（需求减速 50%），集中打穿 Phase 0 ANR 止血 + Phase 1 去 KAPT<small>3 个月内就能看到 Play Vitals 显著拐点与全员编译翻倍提速，但需产品与运营配合排期让路</small></label>
+    <label><input type="radio" name="refactor-bandwidth" value="c"> 方案 C：零额外带宽，完全靠需求间隙“顺带重构”<small>可行范围缩减至仅做 Phase 0 + Phase 1 前半段，Phase 2 语聊房 18.4 万行拆解与 44% 跨层耦合基本无法完成</small></label>
+  </fieldset>
+  <fieldset data-decision="legacy-ui-policy">
+    <legend>4. 存量低变动 XML 页面（1,710 个布局中非核心二级页）与 Compose 的长期政策？</legend>
+    <label><input type="radio" name="legacy-ui-policy" value="a" data-suggested> 方案 A：主栈锁定 ViewBinding + XML，冷页不迁、冻结 :feature:episode<small>技术栈最收敛，团队无需维护双 UI + 双图片栈，所有工程力集中解决 ANR/构建/语聊房解耦</small></label>
+    <label><input type="radio" name="legacy-ui-policy" value="b"> 方案 B：存量冷页面保持 View 不动，但允许高变动的新独立页面采用 Compose（统一桥接 Fresco，禁止引入 Coil）<small>兼顾现代化演进与存量稳定；需在 Phase 1 补齐 Compose+Fresco 统一封装并清理 Coil 2/3 混装</small></label>
+    <label><input type="radio" name="legacy-ui-policy" value="c"> 方案 C：制定 18–24 个月渐进迁 Compose 计划（含核心语聊房/我模块）<small>将大幅挤占 Phase 2 语聊房逻辑解耦带宽，且引入大面积 UI 回归与低端机首帧开销风险，不推荐</small></label>
+  </fieldset>
+  <fieldset data-decision="ownership-model">
+    <legend>5. 语聊房（18.4 万行）与共享基座（:feature:base / :framework）的模块所有权如何重划？</legend>
+    <label><input type="radio" name="ownership-model" value="a" data-suggested> 方案 A：按垂直域设显式 Owner + 独立平台组守门禁（配 CODEOWNERS）<small>直接切断“谁都能往 :app 和 :feature:base 塞代码”的公地悲剧，支撑 Phase 2 跨层提交压至 ≤ 25%</small></label>
+    <label><input type="radio" name="ownership-model" value="b"> 方案 B：维持现有按项目临时拉人的流动机制，仅靠代码规范与自动化检查约束边界<small>组织变动成本为零，但历史证明口头约束与文档规则挡不住 44% 跨层伴随修改，架构极易在 Phase 2 后回弹</small></label>
+  </fieldset>
+</section>

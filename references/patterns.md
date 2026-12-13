@@ -22,6 +22,10 @@ Use for implementation plans, strategy options, project sequencing, technical ap
 - Separate decisions already made from open questions.
 - Add acceptance checks near the relevant phase, not only at the end.
 
+For architecture reviews, connect each experiment to the change it supports and each release criterion to a rollback action. [Architecture review guide](architecture-review.md)
+
+For an editorial long read, set `<body class="editorial">`. It pairs serif titles and chapters with a 40rem prose column, a left desktop outline, and full-width figures. Keep `h1`, `.lede`, and chapter headings directly inside the sections of `main#doc`. The [Claude article layout](https://claude.com/resources/articles/claude-duet-waitlist-lifted) informed this option.
+
 ## Code review and PR writeup
 
 Use when diffs, modules, ownership, risk, or reviewer focus matters.

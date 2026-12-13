@@ -1,0 +1,10 @@
+flowchart TD
+  accTitle: 四阶段演进的准入条件
+  accDescr: 三条箭头分别标注进入下一阶段的条件。M0 至 M18 是方案窗口，图中阈值是目标。
+  P0["Phase 0 · M0–M2<br/>广播止血与构建提速"]
+  P1["Phase 1 · M2–M5<br/>清理 KAPT，迁移 R8"]
+  P2["Phase 2 · M5–M11<br/>语聊房下沉与动效治理"]
+  P3["Phase 3 · M11–M18<br/>边界治理与长效回归"]
+  P0 -->|"总 ANR ≤ 2.2%<br/>CC 违规 = 0"| P1
+  P1 -->|"零 KAPT · 增量编译 ≤ 10s"| P2
+  P2 -->|"用户感知 ANR ≤ 0.45%<br/>:app ≤ 10 万行"| P3

@@ -53,16 +53,16 @@
 
   /* ── Design tokens · 原语层 ─────────────────────────────────────
      纸墨派生阅读层级，校注色用于定位与强调；危险独立于品牌色。 */
-  --ink: #192b28;
+  --ink: #1c1c1a;
   --paper: #f0efeb;
-  --hero: #34816f;
+  --hero: #f5572f;
   --danger-ink: #96382c;
   --danger-fill: #f6e6df;
   --danger-on: #fff;
   /* 反色用的两极镜像：暗卡把它们接到自己的 --ink / --paper 上 */
   --ink-rev: var(--paper);
   --paper-rev: var(--ink);
-  --tone-clay: #ca7861; /* 5.18:1 against --ink-fixed on labeled stack segments */
+  --tone-clay: var(--hero);
   --tone-fig: #b75d82;
   --tone-sky: #4e8ccf;
   --tone-cactus: #5c9d91;
@@ -173,9 +173,8 @@
 html.dark,
 .dark {
   color-scheme: dark;
-  --ink: #e2ede5;
+  --ink: #f0efeb;
   --paper: #1c1c1a;
-  --hero: #8ecfbd;
   --danger-ink: #ffb8aa;
   --danger-fill: #482e2a;
   --danger-on: #30140f;
@@ -3032,7 +3031,9 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 .smh-panel-grid > div > strong { display: block; font: 600 .92rem/1.4 var(--font-sans); color: var(--color-foreground); }
 .smh-panel-mark { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .6rem; align-items: baseline; margin-block-start: .55rem; font: .82rem/1.4 var(--font-sans); color: var(--color-muted-foreground); }
 .smh-panel-mark b { font: 500 .82rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted-foreground); }
-.smh-panel-mark progress { grid-column: 1 / -1; display: block; height: .48rem; border-radius: 0 .2rem .2rem 0; }
+.smh-panel-mark :is(progress, .smh-panel-meter) { grid-column: 1 / -1; display: block; height: .48rem; border-radius: 0 .2rem .2rem 0; }
+.smh-panel-meter { position: relative; }
+.smh-panel-meter::after { content: ''; position: absolute; inset-block: -.17rem; inset-inline-start: var(--reference-position); border-inline-start: 2px dashed var(--color-foreground); pointer-events: none; }
 .smh-panel-mark progress::-webkit-progress-value { background: var(--ink-45); }
 .smh-panel-mark progress::-moz-progress-bar { background: var(--ink-45); }
 .smh-panel-mark:nth-of-type(2) progress::-webkit-progress-value { background: var(--ink-70); }
@@ -3041,8 +3042,11 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 .smh-panel-mark:last-of-type b { font-weight: 600; color: var(--color-foreground); }
 .smh-panel-mark:last-of-type progress::-webkit-progress-value { background: var(--hero); }
 .smh-panel-mark:last-of-type progress::-moz-progress-bar { background: var(--hero); }
+.smh-panel-grid[data-flag-rule] > div:not([data-flagged]) .smh-panel-mark:last-of-type progress::-webkit-progress-value { background: var(--ink-70); }
+.smh-panel-grid[data-flag-rule] > div:not([data-flagged]) .smh-panel-mark:last-of-type progress::-moz-progress-bar { background: var(--ink-70); }
+.smh-chart-flag { font: 600 .75rem/1.35 var(--font-sans); color: var(--hero-text); white-space: nowrap; }
 /* Single-series panels share one left baseline instead of stretching into wide side-by-side cards. */
-.smh-panel-frame:has(> .smh-panel-view[data-series-count="1"]) { max-inline-size: 38rem; }
+.smh-panel-frame:has(> .smh-panel-view[data-view="panels"][data-series-count="1"]) { max-inline-size: 38rem; }
 .smh-panel-view[data-series-count="1"] .smh-panel-grid {
   grid-template-columns: minmax(6.5rem, 10rem) minmax(0, 1fr) minmax(3.5rem, auto); gap: .55rem .85rem;
   border-block: 1px solid var(--color-border); padding-block: .75rem;
@@ -3054,22 +3058,39 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 .smh-panel-view[data-series-count="1"] .smh-panel-grid > div > strong { font-weight: 500; font-size: .875rem; }
 .smh-panel-view[data-series-count="1"] .smh-panel-mark { display: contents; }
 .smh-panel-view[data-series-count="1"] .smh-panel-mark > span { display: none; }
-.smh-panel-view[data-series-count="1"] .smh-panel-mark > progress { grid-column: auto; order: 1; height: .52rem; }
+.smh-panel-view[data-series-count="1"] .smh-panel-mark > :is(progress, .smh-panel-meter) { display: block; grid-column: auto; order: 1; height: .52rem; }
 .smh-panel-view[data-series-count="1"] .smh-panel-mark > b { order: 2; text-align: end; }
 @media (max-width: 32rem) {
   .smh-panel-view[data-series-count="1"] .smh-panel-grid { grid-template-columns: minmax(0, 1fr) auto; }
-  .smh-panel-view[data-series-count="1"] .smh-panel-mark > progress { grid-column: 1 / -1; order: 2; }
+  .smh-panel-view[data-series-count="1"] .smh-panel-mark > :is(progress, .smh-panel-meter) { grid-column: 1 / -1; order: 2; }
   .smh-panel-view[data-series-count="1"] .smh-panel-mark > b { order: 1; }
 }
 .smh-panel-view:not([data-table-view]) + table, .smh-panel-view[data-table-view] .smh-panel-plot { display: none; }
+.smh-trend-key { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-block: .55rem .85rem; font: .82rem/1.5 var(--font-sans); }
+.smh-trend-key span { display: inline-flex; gap: .4rem; align-items: center; }
+.smh-trend-key i { width: 1.35rem; border-block-start: 2px var(--line-style, solid) var(--line-ink, var(--ink-70)); }
+.smh-trend-key [data-focus] { color: var(--hero-text); font-weight: 600; }
+.smh-trend-key b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.smh-trend-graphic { display: grid; grid-template-columns: max-content minmax(0,1fr); column-gap: .55rem; padding-block-start: .5rem; margin-inline-end: .2rem; }
+.smh-trend-graphic svg { width: 100%; height: clamp(9rem,20vw,13rem); display: block; overflow: visible; }
+.smh-trend-graphic :is(line,polyline) { vector-effect: non-scaling-stroke; fill: none; }
+.smh-trend-guides line { stroke: var(--color-border); stroke-width: 1; }
+.smh-trend-series { stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.smh-trend-series[data-focus] { stroke-width: 3; }
+.smh-trend-reference { stroke: var(--color-foreground); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.smh-trend-y, .smh-trend-x { color: var(--color-muted-foreground); font: .74rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+.smh-trend-y { display: flex; flex-direction: column; justify-content: space-between; text-align: end; margin-block: -.5rem; }
+.smh-trend-x { grid-column: 2; display: flex; justify-content: space-between; gap: .5rem; padding-block-start: .4rem; }
 @media print {
   .smh-panel-frame { height: auto !important; }
   .smh-panel-frame > table, .smh-panel-plot { opacity: 1 !important; }
   .smh-panel-toolbar button, .smh-panel-view[data-table-view] .smh-panel-caption { display: none; }
   .smh-panel-view:not([data-series-count="1"]) .smh-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .smh-panel-view[data-view="trend"] .smh-panel-plot { break-inside: avoid; }
+  .smh-panel-view[data-view="trend"] + table { display: table; }
 }
 @media print { .reading-grid { display: block; } .reading-grid > section + section { margin-block-start: 1.5rem; } }
-body:not([data-recipe]) #doc:not([data-reading]) > section:first-child > h1,
+body:not([data-recipe], .editorial) #doc:not([data-reading]) > section:first-child > h1,
 #doc[data-reading] > section:first-child > h1 {
   max-inline-size: 27ch; font: 650 clamp(2rem, 4vw, 3.3rem)/1.17 var(--font-sans);
   letter-spacing: -.025em; overflow-wrap: anywhere;
@@ -3164,6 +3185,54 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   .row-search { grid-column: 1 / -1; }
   .row-finder output { min-height: auto; font-size: .8125rem; }
 }
+/* A review is opt-in. Its radio groups remain native when the document is read without JavaScript. */
+#doc[data-review-id] fieldset[data-decision] {
+  min-inline-size: 0; border: 0; border-block-start: 1px solid var(--color-border);
+  margin: 1.6rem 0; padding: .45rem 0 0;
+}
+#doc[data-review-id] fieldset[data-decision] > legend {
+  max-width: 100%; padding-inline-end: .65rem; font-weight: 600; overflow-wrap: anywhere;
+}
+#doc[data-review-id] fieldset[data-decision] > label {
+  display: block; position: relative; padding: .625rem .75rem .625rem 2.45rem; cursor: pointer;
+  border-inline-start: 2px solid transparent; border-radius: .375rem;
+  font-size: .96rem; overflow-wrap: anywhere;
+}
+#doc[data-review-id] fieldset[data-decision] input {
+  position: absolute; inset-inline-start: .75rem; top: calc(.625rem + .8em - .5rem);
+}
+#doc[data-review-id] fieldset[data-decision] small {
+  display: block; margin-block-start: .2rem; font-size: .85rem; color: var(--color-muted-foreground);
+}
+#doc[data-review-id] label:has(> input[data-suggested])::before {
+  content: "作者建议"; float: inline-end; margin-inline-start: .5rem;
+  font: 600 .76rem/1.8 var(--font-sans); color: var(--hero-text);
+}
+@media screen {
+  #doc[data-review-id] fieldset[data-decision] > label:hover { background: var(--ink-4); }
+  #doc[data-review-id] fieldset[data-decision] > label:has(:checked) {
+    border-inline-start-color: var(--ink); background: var(--ink-8);
+  }
+}
+.review-note { border: 0; }
+.review-note > summary { width: fit-content; min-height: 2.75rem; padding: .25rem 0; color: var(--hero-text); font-size: .875rem; }
+.review-note > summary::after { color: currentColor; }
+.review-note > summary:hover { background: transparent; text-decoration: underline; text-underline-offset: .2em; }
+.review-note > textarea, .review-reply > textarea {
+  display: block; width: 100%; margin: 0; min-height: 5rem; resize: vertical;
+}
+.review-reply { margin-block-start: 2rem; border-block-start: 1px solid var(--color-border); padding-block-start: 1rem; }
+.review-reply > p, .review-reply > output { color: var(--color-muted-foreground); font-size: .875rem; }
+.review-reply > button { margin-block: .4rem; margin-inline-end: .6rem; }
+.review-reply > textarea[hidden] { display: none; }
+@media print {
+  details.diagram-source { display: none; }
+  .review-relation,
+  #doc[data-review-id] :is(.reading-grid > section, fieldset[data-decision]) { break-inside: avoid; }
+  .smh-panel-toolbar, .smh-panel-caption { break-after: avoid; }
+  .review-note, .review-reply, .review-clear, #doc[data-review-id] fieldset[data-decision] input { display: none !important; }
+  #doc[data-review-id] fieldset[data-decision] > label { padding-inline-start: 0; }
+}
 @media screen { table[data-find-rows] th { white-space: nowrap; } }
 :is(.smh-evidence, .reading-sample) { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
 :is(.smh-evidence, .reading-sample) > figcaption {
@@ -3196,7 +3265,7 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   .has-toc .toc-jump { margin-inline-end: auto; }
 }
 @media print {
-  :root, html.dark { --paper: white; --ink: #192b28; --hero: #34816f; --danger-ink: #723528; --danger-fill: #f6ece7; }
+  :root, html.dark { --paper: white; --ink: #1c1c1a; --hero: #f5572f; --danger-ink: #723528; --danger-fill: #f6ece7; }
   .skip-reading, .row-finder, .row-toggle, :is(.smh-evidence, .reading-sample) .code-tools { display:none; }
   .reading-sample mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .reading-pair { display: block; } .reading-pair > * + * { margin-block-start: .5rem; }
@@ -3287,7 +3356,71 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 @media (prefers-reduced-motion:reduce){.field>label>input[type="checkbox"]:not([role="switch"]),.field>label>input[type="checkbox"]:not([role="switch"])::after{transition:none}}
 /* 打印：条形和色块是数据本身，和 progress 一样强制印底色；看板列底色是装饰，照常省掉 */
 @media print{.fig-scroll>svg{min-width:0}.smh-board{grid-template-columns:repeat(2,minmax(0,1fr))}.smh-bars i,.smh-stack>i,.smh-tracks .t>i,.smh-legend>span::before,.field>label>input[type="checkbox"]:checked{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-</style>
+/* Opt-in article layout. Keep long prose on a reading measure; let evidence use the full page. */
+body.editorial {
+  --article-measure: 40rem;
+}
+body.editorial #doc > section:first-child > h1 {
+  max-inline-size: var(--article-measure);
+  font: 500 clamp(2.2rem, 1.8rem + 1.62vw, 3.25rem)/1.2 var(--font-serif);
+  letter-spacing: -.016em;
+  overflow-wrap: anywhere;
+}
+body.editorial #doc > section:first-child > .lede {
+  max-inline-size: var(--article-measure); color: var(--ink-90);
+  font: 400 clamp(1.26rem, 1.2rem + .26vw, 1.4375rem)/1.5 var(--font-sans);
+  margin-block-start: 1rem;
+}
+body.editorial #doc > section > h2 {
+  font: 500 clamp(1.78rem, 1.6rem + .72vw, 2.25rem)/1.3 var(--font-serif);
+  letter-spacing: -.012em;
+}
+body.editorial #doc > section > h3 {
+  font: 500 clamp(1.27rem, 1.16rem + .45vw, 1.5625rem)/1.25 var(--font-serif);
+}
+body.editorial #doc > section > :is(p:not(.eyebrow,.lede,.src,.reading-note), ul, ol) {
+  font: 400 clamp(1.15625rem, 1.17rem + .0875vw, 1.25rem)/1.6 var(--font-sans);
+}
+body.editorial #doc > section > :is(.eyebrow,.src,.reading-note) { color: var(--color-muted-foreground); }
+body.editorial #doc > section > .eyebrow {
+  width: 100%; padding-block-end: .7rem; margin-block-end: 1.2rem;
+  border-block-end: 1px solid var(--color-border); font: 550 .82rem/1.45 var(--font-sans);
+}
+@media screen {
+  body.editorial:has(#doc) { --page: 56rem; }
+  body.editorial:not(.toc-compact) { --toc-w: 12rem; --toc-gap: 1rem; }
+  body.editorial #doc { padding-block: clamp(2.5rem,5vw,4.5rem) 5rem; }
+  body.editorial #doc > section {
+    display: grid; grid-template-columns: minmax(0,1fr) min(100%, var(--article-measure)) minmax(0,1fr);
+  }
+  body.editorial #doc > section > * { grid-column: 1 / -1; min-width: 0; }
+  body.editorial #doc > section > :is(h1,h2,h3,h4,p,ul,ol,blockquote,.review-note) { grid-column: 2; }
+  body.editorial #doc > section + section {
+    margin-block-start: clamp(2.75rem,5.6vw,5rem);
+    padding-block-start: clamp(1.5rem,3vw,2.65rem); border-block-start: 1px solid var(--color-border);
+  }
+  body.editorial.toc-side .layout {
+    grid-template-columns: minmax(calc(var(--toc-w) + var(--toc-gap)),1fr) minmax(0,var(--page)) minmax(0,1fr);
+  }
+  body.editorial.toc-side #doc { grid-area: 1 / 2; }
+  body.editorial.toc-side .toc {
+    grid-area: 1 / 1; justify-self: end; padding-inline: 0 var(--toc-gap); padding-block-start: clamp(2.5rem,5vw,4.5rem);
+  }
+  body.editorial .toc-title { color: var(--color-muted-foreground); font: 500 .78rem/1.6 var(--font-sans); margin-block-end: .5rem; }
+  body.editorial .toc-link { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; padding-block: .24rem; }
+  body.editorial .toc-marker { background: var(--hero); }
+}
+@media screen and (max-width: 42rem) {
+  body.editorial .layout { padding-inline: clamp(1rem,8vw,2rem); }
+}
+@media print {
+  body.editorial #doc > section:first-child > h1 { font-size: 25pt; }
+  body.editorial #doc > section:first-child > .lede { font-size: 13pt; }
+  body.editorial #doc > section > h2 { font-size: 17pt; }
+  body.editorial #doc > section > :is(p:not(.eyebrow,.lede,.src,.reading-note),ul,ol) { font-size: 11pt; }
+  body.editorial #doc > section + section { margin-block-start: 1.35rem; }
+}
+    </style>
   </head>
   <body>
     <a class="skip-reading" href="#doc" data-md-skip>跳到正文</a>
@@ -3724,6 +3857,22 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
     return out;
   }
 
+  function optionTitle(radio) {
+    var label = radio.closest("label").cloneNode(true);
+    label.querySelectorAll("input, small").forEach(el => el.remove());
+    return txt(label.textContent).trim();
+  }
+
+  function decisionMarkdown(fieldset) {
+    var question = inline(fieldset.querySelector("legend")).trim();
+    var options = Array.from(fieldset.querySelectorAll("label > input[type=radio]"), radio => {
+      var note = radio.closest("label").querySelector("small");
+      return "- " + optionTitle(radio) + (radio.hasAttribute("data-suggested") ? "（作者建议）" : "") +
+        (note ? " — " + inline(note).trim() : "");
+    });
+    return "**" + question + "**\n\n" + options.join("\n") + "\n\n";
+  }
+
   function block(el, depth) {
     var out = "";
     Array.from(el.children).forEach(function (n) {
@@ -3783,6 +3932,8 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
           if (run.length >= fence.length) fence = run + "`";
         });
         out += fence + lang + "\n" + raw + "\n" + fence + "\n\n";
+      } else if (t === "FIELDSET" && n.matches("#doc[data-review-id] fieldset[data-decision]")) {
+        out += decisionMarkdown(n);
       } else if (t === "TABLE") {
         out += table(n) + "\n";
       } else if (t === "MATH") {
@@ -3961,6 +4112,135 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
     var caption = pre.closest(".smh-evidence, .reading-sample")?.querySelector("figcaption");
     if (caption) caption.appendChild(bar);
     else pre.prepend(bar);
+  });
+
+  const review = document.querySelector("main#doc[data-review-id]");
+  if (!review || !review.dataset.reviewId) return;
+  const decisions = Array.from(review.querySelectorAll("fieldset[data-decision]"));
+  const sections = Array.from(review.querySelectorAll("section[id][data-annotate]"));
+  if (!decisions.length && !sections.length) return;
+  const version = review.dataset.reviewId;
+  const comments = new Map();
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
+  }
+  const footer = element("footer");
+  footer.className = "review-reply";
+  footer.setAttribute("data-md-skip", "");
+  const privacy = element("p", "草稿仅保存在此浏览器。复制评审回复时会包含作答和批注。");
+  const copy = element("button", "复制评审回复");
+  copy.type = "button";
+  copy.className = "btn";
+  copy.setAttribute("data-copy-review", "");
+  const status = element("output");
+  status.setAttribute("aria-live", "polite");
+  const manual = element("textarea");
+  manual.setAttribute("aria-label", "手动复制评审回复");
+  manual.readOnly = true;
+  manual.hidden = true;
+  footer.append(privacy, copy, status, manual);
+  review.append(footer);
+
+  // A separate storage entry per field lets two tabs edit different questions without losing either answer.
+  function draftKey(kind, id) { return "show-me-review:" + JSON.stringify([version, kind, id]); }
+  function storageFailed() { privacy.textContent = "此浏览器无法保存草稿，请在离开前复制评审回复。"; }
+  function read(key) {
+    try { return localStorage.getItem(key); }
+    catch (error) { storageFailed(); return null; }
+  }
+  function save(key, value) {
+    manual.hidden = true;
+    status.textContent = "";
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch (error) { storageFailed(); }
+  }
+  decisions.forEach(fieldset => {
+    const key = draftKey("decision", fieldset.dataset.decision);
+    const saved = read(key);
+    const clear = element("button", "撤回选择");
+    clear.type = "button";
+    clear.className = "btn review-clear";
+    clear.dataset.variant = "ghost";
+    clear.dataset.size = "sm";
+    clear.hidden = true;
+    fieldset.querySelectorAll("label > input[type=radio]").forEach(radio => {
+      if (radio.value === saved) radio.checked = true;
+      if (radio.checked) clear.hidden = false;
+      radio.addEventListener("change", () => {
+        clear.hidden = false;
+        save(key, radio.value);
+      });
+    });
+    clear.addEventListener("click", () => {
+      const selected = fieldset.querySelector("input[type=radio]:checked");
+      if (!selected) return;
+      selected.checked = false;
+      selected.focus();
+      clear.hidden = true;
+      save(key, "");
+    });
+    fieldset.append(clear);
+  });
+  sections.forEach(section => {
+    const heading = section.querySelector(":scope > :is(h1,h2,h3,h4,h5,h6), :scope > header :is(h1,h2,h3,h4,h5,h6)");
+    const title = heading ? txt(heading.textContent).trim() : section.id;
+    const key = draftKey("comment", section.id);
+    const details = element("details");
+    details.className = "review-note";
+    details.setAttribute("data-md-skip", "");
+    const summary = element("summary");
+    const note = element("textarea");
+    note.rows = 3;
+    note.setAttribute("aria-label", "对「" + title + "」的批注");
+    note.value = read(key) || "";
+    function label() { summary.textContent = note.value.trim() ? "章节批注（已写）" : "添加章节批注"; }
+    label();
+    note.addEventListener("input", () => { label(); save(key, note.value); });
+    details.append(summary, note);
+    section.append(details);
+    comments.set(section.id, {title, note});
+  });
+
+  function toReply() {
+    const lines = ["# 评审回复 · " + document.title, "", "报告版本 · " + version];
+    if (decisions.length) lines.push("", "## 决定", "");
+    decisions.forEach(fieldset => {
+      const selected = fieldset.querySelector("input[type=radio]:checked");
+      const suggested = fieldset.querySelector("input[type=radio][data-suggested]");
+      let answer = "未作答";
+      if (selected) {
+        answer = selected === suggested ? "采纳建议 · " : suggested ? "改选 · " : "已选 · ";
+        answer += optionTitle(selected);
+      }
+      if (suggested && selected !== suggested) answer += "（作者建议为「" + optionTitle(suggested) + "」）";
+      lines.push("- " + txt(fieldset.querySelector("legend").textContent).trim() + " — " + answer);
+    });
+    const written = Array.from(comments.values()).filter(comment => comment.note.value.trim());
+    if (written.length) {
+      lines.push("", "## 章节批注");
+      written.forEach(({title, note}) => {
+        lines.push("", "**" + title + "**", "", ...note.value.trim().split(/\r?\n/).map(line => "> " + line));
+      });
+    }
+    return lines.join("\n") + "\n";
+  }
+  window.showMeReply = toReply;
+  copy.addEventListener("click", async () => {
+    const reply = toReply();
+    if (await copyText(reply)) {
+      manual.hidden = true;
+      status.textContent = "评审回复已复制";
+    } else {
+      manual.value = reply;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+      status.textContent = "请复制下方已选中的回复";
+    }
   });
 })();
 
@@ -4277,11 +4557,22 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
   if (!Number.isFinite(max) || max <= 0 || !rows.length || table.tHead?.rows.length !== 1) return;
   const head = table.tHead.rows[0];
   const panels = table.dataset.compareView === 'panels';
+  const trend = table.dataset.compareView === 'trend';
+  const chart = panels || trend;
   const columns = head.cells.length;
-  if (panels ? columns < 2 : columns !== 3) return;
+  if (chart ? columns < 2 : columns !== 3) return;
+  if (trend && rows.length < 2) return;
+  const flag = table.dataset.compareFlag;
+  if (flag !== undefined && !(panels && flag === 'last-above-first' && columns >= 3)) return;
   const series = Array.from(head.cells).slice(1).map(cell => cell.textContent.trim());
   // Sorting, filtering and totals belong to the original table, not a snapshot of it.
-  if (panels && (table.tFoot || table.matches('.sortable, [data-find-rows]') || series.includes(''))) return;
+  if (chart && (table.tFoot || table.matches('.sortable, [data-find-rows]') || series.includes(''))) return;
+  function readMark(cell) {
+    const text = cell.textContent.trim();
+    const m = /^(\d+(?:\.\d+)?)(%|\s*\/\s*(\d+))?$/.exec(text);
+    if (!m || Number(m[1]) > max || (m[3] && (!panels || Number(m[3]) !== max))) return null;
+    return {cell, text, value: Number(m[1]), unit: m[3] ? 'fraction' : (m[2] || '')};
+  }
   const groups = [];
   let unit;
   for (const row of [head, ...rows]) {
@@ -4289,33 +4580,36 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
     if (cells.length !== columns || cells.some(c => c.colSpan !== 1 || c.rowSpan !== 1)) return;
     if (row === head) continue;
     const name = cells[0].textContent.trim();
-    if (panels && !name) return;
+    if (chart && !name) return;
     const marks = [];
     for (const cell of cells.slice(1)) {
-      const text = cell.textContent.trim();
-      const m = /^(\d+(?:\.\d+)?)(%|\s*\/\s*(\d+))?$/.exec(text);
-      if (!m || Number(m[1]) > max || (m[3] && (!panels || Number(m[3]) !== max))) return;
-      const kind = m[3] ? 'fraction' : (m[2] || '');
-      if (unit !== undefined && kind !== unit) return;
-      unit = kind;
-      marks.push({cell, text, value: Number(m[1])});
+      const mark = readMark(cell);
+      if (!mark || (unit !== undefined && mark.unit !== unit)) return;
+      unit = mark.unit;
+      marks.push(mark);
     }
     groups.push({name, marks});
   }
+  const referenceElement = table.caption?.querySelector('[data-compare-reference]');
+  const reference = referenceElement && readMark(referenceElement);
+  if (referenceElement && (!reference || reference.unit !== unit || !chart)) return;
   function bar(value) {
     const el = document.createElement('progress');
     el.max = max; el.value = value; el.setAttribute('aria-hidden', 'true');
     el.setAttribute('data-md-skip', '');
     return el;
   }
-  if (panels) {
+  if (chart) {
     const frame = document.createElement('div'); frame.className = 'smh-panel-frame';
     const view = document.createElement('div');
     view.className = 'smh-panel-view'; view.setAttribute('data-md-skip', '');
+    view.dataset.view = table.dataset.compareView;
     view.dataset.seriesCount = String(series.length);
+    if (reference) view.style.setProperty('--reference-position', (reference.value / max * 100) + '%');
     const toolbar = document.createElement('div'); toolbar.className = 'smh-panel-toolbar';
     const scale = document.createElement('span');
-    scale.textContent = '共同刻度：0–' + max + (unit === '%' ? '%' : '') + (series.length === 1 ? ' · ' + series[0] : '');
+    scale.textContent = '共同刻度：0–' + max + (unit === '%' ? '%' : '') + (series.length === 1 ? ' · ' + series[0] : '') +
+      (reference ? ' · 虚线 ' + reference.text : '');
     const toggle = document.createElement('button'); toggle.type = 'button';
     toggle.className = 'btn'; toggle.dataset.variant = 'outline'; toggle.dataset.size = 'sm';
     toggle.textContent = '原始数据表'; toggle.setAttribute('aria-pressed', 'false');
@@ -4337,18 +4631,34 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
       caption.textContent = table.caption.textContent.trim(); view.append(caption);
     }
     view.append(plot); table.before(frame); frame.append(view, table);
+    if (trend) {
+      drawTrend(plot);
+      return;
+    }
     const grid = document.createElement('div'); grid.className = 'smh-panel-grid';
     grid.dataset.panels = String(groups.length);
     grid.style.setProperty('--panel-rows', series.length + 1);
+    if (flag) grid.dataset.flagRule = flag;
     for (const {name, marks} of groups) {
       const panel = document.createElement('div');
       const label = document.createElement('strong'); label.textContent = name; panel.append(label);
+      if (flag && marks[marks.length - 1].value > marks[0].value) {
+        panel.setAttribute('data-flagged', '');
+        const tag = document.createElement('span'); tag.className = 'smh-chart-flag'; tag.textContent = '异常';
+        label.append(' · ', tag);
+        marks[0].cell.parentElement.cells[0].append(' · ', tag.cloneNode(true));
+      }
       marks.forEach(({text, value}, i) => {
         const line = document.createElement('div'); line.className = 'smh-panel-mark';
         const key = document.createElement('span'); key.textContent = series[i];
         const number = document.createElement('b'); number.textContent = text;
         line.title = name + ' · ' + series[i] + '：' + text;
-        line.append(key, number, bar(value)); panel.append(line);
+        let meter = bar(value);
+        if (reference) {
+          const track = document.createElement('span'); track.className = 'smh-panel-meter';
+          track.append(meter); meter = track;
+        }
+        line.append(key, number, meter); panel.append(line);
       });
       grid.append(panel);
     }
@@ -4356,6 +4666,58 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
   } else {
     for (const {marks} of groups) for (const {cell, value} of marks) cell.append(bar(value));
     table.setAttribute('data-shared-scale', '');
+  }
+  // SVG carries geometry only. Text stays at normal CSS size across phone, desktop and print.
+  function drawTrend(plot) {
+    const legend = document.createElement('div'); legend.className = 'smh-trend-key';
+    const latest = groups[groups.length - 1];
+    const date = document.createElement('span'); date.textContent = '末期 ' + latest.name;
+    legend.append(date);
+    const graphic = document.createElement('div'); graphic.className = 'smh-trend-graphic';
+    const axis = document.createElement('div'); axis.className = 'smh-trend-y';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    function shape(name, attrs, parent) {
+      const el = document.createElementNS(svg.namespaceURI, name);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      parent.append(el); return el;
+    }
+    const guides = shape('g', {class: 'smh-trend-guides'}, svg);
+    for (const [value, y] of [[max, 0], [max / 2, 50], [0, 100]]) {
+      const text = document.createElement('span'); text.textContent = value + (unit === '%' ? '%' : ''); axis.append(text);
+      shape('line', {x1: 0, x2: 100, y1: y, y2: y}, guides);
+    }
+    const focusHead = head.querySelector('[data-compare-focus]');
+    const focus = focusHead ? focusHead.cellIndex - 1 : 0;
+    const dashes = ['', '7 4', '2 4'];
+    let other = 0;
+    series.forEach((name, i) => {
+      const selected = i === focus;
+      const pattern = selected ? '' : dashes[(other++ + 1) % dashes.length];
+      const ink = selected ? 'var(--hero-text)' : 'var(--ink-70)';
+      const points = groups.map(({marks}, j) => (100 * j / (groups.length - 1)) + ',' + (100 - 100 * marks[i].value / max));
+      const line = shape('polyline', {class: 'smh-trend-series', points: points.join(' '), stroke: ink}, svg);
+      if (pattern) line.setAttribute('stroke-dasharray', pattern);
+      const key = document.createElement('span'); const sample = document.createElement('i');
+      sample.setAttribute('aria-hidden', 'true'); sample.style.setProperty('--line-ink', ink);
+      sample.style.setProperty('--line-style', pattern === '2 4' ? 'dotted' : pattern ? 'dashed' : 'solid');
+      if (selected) { line.setAttribute('data-focus', ''); key.setAttribute('data-focus', ''); }
+      const value = document.createElement('b'); value.textContent = latest.marks[i].text;
+      key.append(sample, name, value); legend.append(key);
+    });
+    if (reference) {
+      const y = 100 - 100 * reference.value / max;
+      shape('line', {class: 'smh-trend-reference', x1: 0, x2: 100, y1: y, y2: y}, svg);
+    }
+    const periods = document.createElement('div'); periods.className = 'smh-trend-x';
+    const ticks = [groups[0]];
+    if (groups.length > 2 && groups.length % 2 === 1) ticks.push(groups[(groups.length - 1) / 2]);
+    ticks.push(latest);
+    for (const group of ticks) {
+      const tick = document.createElement('span'); tick.textContent = group.name; periods.append(tick);
+    }
+    graphic.append(axis, svg, periods); plot.append(legend, graphic);
   }
 });
 /* 默认只在屏幕上隐藏未命中行。显式勾选摘录才同时限制打印和 Markdown。 */

@@ -1,0 +1,20 @@
+flowchart TD
+  accTitle: 目标模块依赖
+  accDescr: 马甲只在 Release 注入。应用壳分流到语聊房、核心业务和冻结冷区。语聊房和核心业务依赖领域模块与渲染底座，领域模块再依赖网络与数据底座。虚线表示可选路径。
+  MAJA["马甲发包线<br/>仅 Release 注入"]
+  APP["应用壳 :app（少于 3 万行）<br/>分级启动与依赖组装"]
+  ROOM["语聊房 :feature:room:*<br/>核心、舞台、礼物"]
+  FEATURE["核心 Feature<br/>聊天、个人页、首页"]
+  COLD["冻结冷区<br/>episode / huiyan"]
+  BIZ["领域 Biz（6–7 个模块）<br/>合并礼物面板与支付空壳"]
+  CORE["核心底座 :framework<br/>网络与数据存储"]
+  RENDER["渲染底座 :framework:ui<br/>ViewBinding / Fresco / PAG"]
+  MAJA -.-> APP
+  APP --> ROOM
+  APP --> FEATURE
+  APP -.-> COLD
+  ROOM --> BIZ
+  FEATURE --> BIZ
+  BIZ --> CORE
+  ROOM --> RENDER
+  FEATURE --> RENDER

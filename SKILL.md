@@ -96,6 +96,7 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 
 - **先写读者要回答的问题。** 把问题写成可从目录识别的节标题，每节就近给出答案、决定性数据或原文及适用范围。看方向、查数值、理解原因、核对实现分别按 `references/reading-layouts.md` 选表达。技术说明跟一项真实输入直到输出：用草稿示例说明作者选了什么，用处理该输入的源码证明程序做了什么。解析与渲染是不同的判断，分别给出决定性原文。以 `assets/skeleton.html` 为底，改 `main#doc`、`<title>` 和 `.chrome-title`，沿用主题、导航、打印与导出。
 - **先查组件清单再写 CSS。** 看板、横条、堆叠条、因果图、时间线、来源行等底板都有现成的类，清单见 `references/components.md`。页面自己的 `<style>` 只写清单里拼不出来的部分，颜色用 `data-tone`。
+- **架构评审。** 需要从实验作出裁决、按阶段放行或回退、让负责人在文中作答时，用 [架构评审写法](references/architecture-review.md)。其中有可重建的样本以及用原表、关系图源和独立回复验收的方法。
 - **不要覆盖底板的版心和配色。** 页面自己的 `<style>` 只写内容组件（卡片、流程、列表等）的样式，不要改 `html`、`body`、`.layout`、`main#doc`、`.page-chrome`、`.chrome-inner` 的背景、边框和左右内边距（例如 `background:transparent`、`padding-inline:0`）；亮色背景和页边距由底板的 `--paper` 与 `--gutter` 决定，页面不另做"嵌入模式"。
 - **折叠明细。** 用细分隔线、整行 `summary` 和箭头表示层级。展开后的表格和来源行与正文两侧对齐，不给整块内容添加左右缩进。
 - **对齐正文左缘。** 标题、来源行、表格和卡片（.fig-box / .card / details）的左右边缘都要和正文栏对齐，不另加 `margin-inline`；`figure`、`blockquote`、`ul` 这类有浏览器默认缩进的元素交给底板重置，页面里不再写左右外边距。
@@ -105,7 +106,7 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 - **Git 证据。** 评审或故障报告要摘录源码、核对 `路径:行号` 或展示提交差异时，按 `references/git-evidence.md` 在 HTML 草稿中标记证据，用 `scripts/evidence.py` 生成固定提交的报告，再对成品做截图自检。逐条核对引用的原文是否支持结论。
 - **截图配图。** 要把图放进文档时，用 `scripts/shoot.py <page>.html --select '#board' '#ranking figure'` 按元素截图，加 `--theme dark` 或 `--width 390` 换主题和宽度。输出目录默认是 `$TMPDIR/show-me-html-shots/<页面名>/`，可用 `--out` 改。脚本自动查找 Chrome，找不到时设置 `CHROME=/path/to/chrome`。
 - **自包含。** 字体由底板从 Google Fonts 异步加载，取不到时回退到系统字体栈（`--font-serif`、`--font-sans`、`--font-mono`），离线也能正常阅读；除此之外不引用其他 CDN、外部脚本或图片。图表可以用内联 SVG/CSS，并按第 13 条在最终说明里写明理由。
-- **第 13 条的例外：截图进文档或要离线时用 CSS/SVG。** 页面要截成图片放进飞书等文档，或用户要求离线可用时，横条、堆叠条、因果图优先用底板的 `.smh-bars`、`.smh-stack`、`.f-*`，不引入 ECharts。原因是 ECharts 要从 CDN 加载，离线时画不出来；它的动画和悬停交互在截图里也看不到。在最终说明里写一句理由，例如「要截图放进飞书，用 CSS 条形图」。数据点多、需要缩放或要悬停看数值的图，仍然用 ECharts。
+- **第 13 条的例外。** 离线报告、打印或截图优先用底板的 CSS/SVG。比较组别、时间趋势、参考线和异常时，从原表生成图和导出值，见 [组件用法](references/components.md#趋势参考线和异常)。堆叠条与因果图可用 `.smh-stack`、`.f-*`。需要密集数据点的缩放或悬停时，再按第 13 条选 ECharts。
 - **不编造数据。** 缺失的值写 `[DATA NEEDED: ...]`。自己算出的数字要标注算法，并说明原文没有这个数。
 - **每组数字注明来源。** 每张表、每个案例、每组关键数字后面都要跟一行小字（`.src`），写数据来源、时间范围和查询日期；不知道的写 `[DATA NEEDED: 来源与时间范围]`。
 - **按用途收起。** 结论、决定性原文和必要的因果解释保持可见。主查找表保留表头、查找入口和关键行。长表会把后续章节推到几屏之外时，在 `table[data-find-rows]` 上加 `data-preview-rows="6"`，按内容调整预览条数。查找和排序始终覆盖全表。

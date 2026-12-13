@@ -33,7 +33,7 @@
 | 🔽 | **细节默认收起** | 决定性原文、因果解释、主查找表常显；补充日志和完整补丁默认收起。 |
 | 🔤 | **异步网络字体，离线回退** | 异步加载 Google Fonts（IBM Plex、Newsreader、Noto Serif SC），不阻塞首屏；离线时 `--font-serif`、`--font-sans`、`--font-mono` 回退到本机系统字体。 |
 
-**先选读法，不套报告模板。** 要核对，把判断和原文放在一起；要理解，顺着观测和解释读；要查记录，让可搜索的表先出现。要看两期变化，同一行写两个原数，由底板画共同刻度。[选版规则](references/reading-layouts.md) · [生成三个离线样本](examples/reports/README.md)。
+**按读者要完成的任务选布局。** 核对判断时把原文放在旁边，查记录时先展示可搜索的表，比较两期变化时从同一行的原数画共同刻度。架构评审则让读者找到实验支持的决定、阶段的回退条件，并能直接作答。[选版规则](references/reading-layouts.md) · [架构评审写法](references/architecture-review.md) · [生成四份离线样本](examples/reports/README.md)
 
 ## 🖼️ 效果预览
 
@@ -136,7 +136,9 @@ show-me-html/
 ├── scripts/
 │   ├── evidence.py             # 从 Git 提交取源码、核对引用、展示差异
 │   └── shoot.py                # 截图（整页或按元素，2×）+ 溢出检查；只依赖标准库和 Chrome
-├── references/                 # 上游文档；patterns.md 和 components.md 有本地补充
+├── examples/reports/           # 重建四份单文件报告
+├── references/
+│   ├── architecture-review.md  # 实验裁决、阶段放行与回退、读者决定
 │   ├── components.md           # 底板现成组件的类名清单
 │   ├── interactive-tools.md
 │   ├── interface-quality.md
@@ -157,7 +159,7 @@ show-me-html/
 - `SKILL.md`：原版正文原样保留，改了 `name`，末尾追加简短的中文「本地补充说明」（默认视觉底板、异步网络字体与离线回退、不编造数据、细节默认收起、脱敏、可排序表格、组件清单、截图自检、何时不用 ECharts）。
 - 新增 `assets/skeleton.html`：视觉系统 CSS 和 shell 脚本取自 show-me-html 生成的页面，保留 Google Fonts 异步加载、以系统字体栈作离线回退，并加入原生可排序表格脚本。另加了状态看板（`.smh-board`）、按状态着色的横条、堆叠条（`.smh-stack`）和宽 SVG 横向滚动容器（`.fig-scroll`）。
 - 新增 `scripts/shoot.py`：用无头 Chrome 截图（主题、手机宽度、打印、按元素）并报告溢出。
-- `references/`：新增 `components.md`；`patterns.md` 加了报告模式和「多因一果」SVG 片段。其余文件未修改。
+- 本地参考文档覆盖组件、阅读布局、Git 证据与架构评审。`patterns.md` 含报告模式及「多因一果」SVG 示例。
 
 详见 [NOTICE](NOTICE)。
 
