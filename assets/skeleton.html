@@ -2006,11 +2006,11 @@ code,
   background: transparent;
   color: var(--color-muted-foreground);
 }
-/* 主题底色保持 28px 高。触屏扩大按钮命中区，不放大图标或外框。 */
+/* 底色居中保持 28 × 28px，触屏只扩大按钮的命中区。 */
 .theme-switch .btn[data-theme-set]::before {
   content: "";
   position: absolute;
-  inset: calc(50% - .875rem) 0;
+  inset: calc(50% - .875rem);
   border-radius: inherit;
   z-index: -1;
   transition: background-color 140ms;
@@ -3128,7 +3128,6 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 }
 .reading-note { max-width: 65ch; padding-inline-start: .85rem; border-inline-start: 2px solid var(--hero); color: var(--ink-70); }
 @media(max-width: 48rem) { .reading-pair { grid-template-columns: minmax(0,1fr); gap: .75rem; } }
-.page-chrome .chrome-title::before { content: ''; display: inline-block; width: .6rem; height: .8rem; margin-inline-end: .55rem; vertical-align: -.08em; border-inline: 2px solid var(--hero-text); transform: skewY(-16deg); }
 .skip-reading { position: fixed; z-index: 50; inset: .35rem auto auto 1rem; transform: translateY(-160%); padding: .4rem .8rem; background: var(--paper); }
 .skip-reading:focus { transform: none; }
 .toc-jump { display: none; }
@@ -3251,6 +3250,20 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   .tabs [role="tab"], .dropdown-menu [role="menuitem"], .field > label:has(> input:is([type="checkbox"],[type="radio"])),
   input[type="range"] { min-height: 2.75rem; }
   .btn[data-size^="icon"], .theme-switch .btn[data-theme-set], .code-tools .btn { min-width: 2.75rem; }
+  /* 3 个相邻的 44px 触控框，外侧两个向页眉留白延伸；可见边框和图标仍按桌面间距排。 */
+  .theme-switch {
+    gap: 0;
+    justify-content: center;
+    width: calc(3 * 1.75rem + 10px);
+    margin-inline: calc(1.5rem - 5px);
+  }
+  /* 外侧底色靠近中间按钮，点到底色边缘仍应选中对应主题。 */
+  .theme-switch .btn:is(:first-child, :last-child) { z-index: 2; }
+  .theme-switch .btn:first-child { --face-offset: calc(1rem - 2px); }
+  .theme-switch .btn:last-child { --face-offset: calc(2px - 1rem); }
+  .theme-switch .btn::before, .theme-switch .lucide { translate: var(--face-offset, 0); }
+  .theme-switch .btn:focus-visible { outline: none; }
+  .theme-switch .btn:focus-visible::before { outline: 2px solid var(--color-ring); }
   table.sortable [aria-sort] { height: 2.75rem; }
   .chrome-inner { gap: .375rem; }
   .page-chrome .chrome-actions { gap: .25rem; }

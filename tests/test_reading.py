@@ -175,6 +175,33 @@ class ReadingTest(unittest.TestCase):
             finally:
                 ev("document.querySelector('[data-theme-set=system]').click()")
 
+    def test_header_keeps_the_same_theme_faces_across_input_sizes(self):
+        for width, touch in ((1440, False), (390, False), (1366, True)):
+            with self.subTest(width=width, touch=touch):
+                self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=touch)
+                try:
+                    self.render(width)
+                    ev = self.cdp.eval
+                    self.assertEqual(ev("""Array.from(document.querySelectorAll('.theme-switch button'), b => {
+                        const face = getComputedStyle(b, '::before');
+                        const icon = b.querySelector('svg');
+                        return [face.width, face.height, icon.clientWidth, icon.clientHeight];
+                    })"""), [['28px', '28px', 16, 16]] * 3)
+                    self.assertEqual(ev("""(() => {
+                        const group = document.querySelector('.theme-switch').getBoundingClientRect();
+                        const centers = Array.from(document.querySelectorAll('.theme-switch svg'), icon => {
+                            const r = icon.getBoundingClientRect();
+                            const x = r.left + r.width / 2, y = r.top + r.height / 2;
+                            const hits = dx => document.elementFromPoint(x + dx, y).closest('button') === icon.closest('button');
+                            if (![-13, 0, 13].every(hits)) return null;
+                            return Math.round(x - group.left);
+                        });
+                        return [group.width, ...centers];
+                    })()"""), [94, 17, 47, 77])
+                    self.assertEqual(ev("getComputedStyle(document.querySelector('.chrome-title'), '::before').content"), 'none')
+                finally:
+                    self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=False)
+
     def test_touch_toolbar_keeps_a_long_title_clear_of_compact_controls(self):
         self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=True)
         try:
