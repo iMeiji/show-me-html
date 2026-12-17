@@ -24,7 +24,7 @@
 | `.ev-grid` | 并排结论卡 + 可信度标签，`data-cols="2|3"` | 见 `patterns.md` 第 3 条 |
 | `.ev-legend` / `details.ev-more` | 卡片组下的标签说明行 / 收起的证据块 | 同上 |
 | `.smh-grid` | 两列卡片，720px 以下单列 | `<div class="smh-grid"><article class="card">…</article>…</div>` |
-| `.smh-board` > `.lane` | 状态看板：每列一种状态，列底色取 `data-tone`，列内放小卡；任何配方都能用，列数用 `--lanes` 改（默认 4），900px 两列、520px 单列，打印两列 | `<div class="smh-board"><div class="lane" data-tone="cactus"><h3><span class="badge" data-tone="cactus">已修复</span></h3><article class="card" data-size="sm"><h4>项名</h4><p class="smh-k"><code>id</code> · 次数</p><p>一句状态</p></article></div></div>` |
+| `.smh-board` > `.lane` | 状态看板：每列一种状态，列底色取 `data-tone`，列内放小卡；默认 4 列，可用 `--lanes` 调整，900px 两列、520px 单列。workbench 按可用宽度分列，详见下文。打印均为两列 | `<div class="smh-board"><div class="lane" data-tone="cactus"><h3><span class="badge" data-tone="cactus">已修复</span></h3><article class="card" data-size="sm"><h4>项名</h4><p class="smh-k"><code>id</code> · 次数</p><p>一句状态</p></article></div></div>` |
 | `.item-group` > `.item` | 时间线/列表行：`figure`（时间）+ `section`（标题、说明）+ `aside`（徽章） | `<div class="item-group"><div class="item"><figure><time>11-09</time></figure><section><h4>事项</h4><p>…</p></section><aside><span class="badge">完成</span></aside></div></div>` |
 | `.alert` | 状态条/提示框：svg 图标 + `h4` + `section`；`data-variant="destructive"` 红色 | `<div class="alert"><svg…/><h4>当前状态</h4><section><p>…</p></section></div>` |
 | `.with-rail` + `.method-rail` | 主栏 + sticky 口径侧栏（样本、定义、来源） | `<div class="with-rail"><div>主栏</div><aside class="method-rail">口径</aside></div>` |
@@ -33,6 +33,8 @@
 | `.tabs` | 同一问题的不同视图，支持左右键、Home 和 End | 在 `[role=tablist]` 中用 `button[role=tab]`，将每个按钮的 `aria-controls` 指向对应 `[role=tabpanel]` 的 id。用 `aria-selected="true"` 标明默认页。面板在原稿中全部可见，打印与 Markdown 保留全部内容。 |
 | `.dropdown-menu` | 由按钮打开的操作菜单，支持上下键和 Escape | 用 `<button popovertarget="actions">` 打开 `<div id="actions" popover role="menu">`。每项用 `button[role=menuitem]`，由页面绑定具体动作。 |
 | `pre > code` | 代码换行和复制，按钮位于代码上方 | `<pre data-wrap="on"><code>…</code></pre>`。并排草稿与源码见[阅读布局](reading-layouts.md)。 |
+
+多列工作台用 `<body data-recipe="workbench">`，版心最大 100rem。屏幕上 `.smh-board` 按每列至少 12rem 自动换行，极窄时单列。此时 `--lanes` 和 900px、520px 两个断点不生效。打印时固定两列。例如 `<div class="smh-board"><section class="lane">待处理</section><section class="lane">已完成</section></div>`。拖动、键盘操作和保存由业务页面处理。
 
 `.board` / `.lane` 原本只在 `body[data-recipe="triage-board"]` 下有布局（横向滚动、顶部色线），`.smh-board` 是不依赖配方的版本。配方前缀的类（`.comparison-grid`、`.milestone-spine`、`.incident-timeline`、`.request-path` 等）只在对应 `data-recipe` 下生效，换配方前先确认。
 
@@ -68,6 +70,8 @@
 | `.kbd` | 键位 | `<kbd class="kbd">⌘K</kbd>` |
 
 ## 表格
+
+动态视图替换整个表格区（含查找栏和表格容器）后调用 `window.showMeTables(区块元素)`。此函数只为区块内的新表启用查找与排序，重复调用不会重复添加控件。`table[data-compare-max]` 的对比图仅在页面加载时初始化。静态表格自动初始化。更新数据时连表格一起替换，避免只换行后查找仍指向旧数据。
 
 | 类 | 用途 | 最小片段 |
 | --- | --- | --- |

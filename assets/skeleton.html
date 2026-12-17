@@ -2265,6 +2265,13 @@ body:is(
 ) {
   --page: 72rem;
 }
+body[data-recipe="workbench"] { --page: 100rem; }
+@media screen {
+  body[data-recipe="workbench"] main { padding-block: 1.25rem 3rem; }
+  body[data-recipe="workbench"] .smh-board {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+}
 body[data-recipe="slide-deck"] {
   --page: 100%;
 }
@@ -4734,7 +4741,8 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
   }
 });
 /* 默认只在屏幕上隐藏未命中行。显式勾选摘录才同时限制打印和 Markdown。 */
-document.querySelectorAll("table[data-find-rows]").forEach(table => {
+(function () {
+function bindRowFinder(table) {
   const container = table.closest(".table-container") || table;
   const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows)).filter(row => !row.hidden);
   const index = new Map(rows.map(row => [row, Array.from(row.cells, c => c.textContent.trim()).join(" ").toLowerCase()]));
@@ -4822,15 +4830,14 @@ document.querySelectorAll("table[data-find-rows]").forEach(table => {
   });
   field.addEventListener("input", filter);
   filter();
-});
+}
 /* ── 可排序表格：<table class="sortable">，点击表头升/降序；数字按数值，文本按 localeCompare ── */
-(function () {
   function num(t) {
     var c = t.replace(/[,，\s]/g, "").replace(/^(约|~|≈|>|<|≥|≤|\+)+/, "");
     var m = c.match(/^-?\d+(\.\d+)?/);
     return m && /^-?\d+(\.\d+)?(%|×|x|倍|ms|s|k|K|M)?\+?$/.test(c) ? parseFloat(m[0]) : null;
   }
-  document.querySelectorAll("table.sortable").forEach(function (table) {
+  function bindSorting(table) {
     var ths = table.querySelectorAll("thead th");
     if (!ths.length) ths = table.rows[0] ? table.rows[0].cells : [];
     Array.prototype.forEach.call(ths, function (th, i) {
@@ -4858,7 +4865,18 @@ document.querySelectorAll("table[data-find-rows]").forEach(table => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sort(); }
       });
     });
-  });
+  }
+  // 可在替换视图后重新扫描；已绑定表格的行索引与监听器仍归原节点所有。
+  const bound = new WeakSet();
+  window.showMeTables = function (root) {
+    root.querySelectorAll("table[data-find-rows], table.sortable").forEach(table => {
+      if (bound.has(table)) return;
+      if (table.hasAttribute("data-find-rows")) bindRowFinder(table);
+      if (table.classList.contains("sortable")) bindSorting(table);
+      bound.add(table);
+    });
+  };
+  window.showMeTables(document);
 })();
 </script><!--SHOW-ME:JS:END-->
   </body>

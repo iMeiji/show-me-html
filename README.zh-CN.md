@@ -162,6 +162,7 @@ show-me-html/
 
 - `SKILL.md`：原版正文原样保留，改了 `name`，末尾追加简短的中文「本地补充说明」（默认视觉底板、异步网络字体与离线回退、不编造数据、细节默认收起、脱敏、可排序表格、组件清单、截图自检、何时不用 ECharts）。
 - 新增 `assets/skeleton.html`：视觉系统 CSS 和 shell 脚本取自 show-me-html 生成的页面，保留 Google Fonts 异步加载、以系统字体栈作离线回退，并加入原生可排序表格脚本。另加了状态看板（`.smh-board`）、按状态着色的横条、堆叠条（`.smh-stack`）和宽 SVG 横向滚动容器（`.fig-scroll`）。
+- 多列交互工作台用 `body[data-recipe="workbench"]` 搭配 `.smh-board`。替换表格区后，调用 `showMeTables(container)` 为新表启用查找与排序。
 - 新增 `scripts/shoot.py`：用无头 Chrome 截图（主题、手机宽度、打印、按元素）并报告溢出。
 - 本地参考文档覆盖组件、阅读布局、Git 证据与架构评审。`patterns.md` 含报告模式及「多因一果」SVG 示例。
 

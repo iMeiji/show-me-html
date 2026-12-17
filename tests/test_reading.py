@@ -45,6 +45,59 @@ class ReadingTest(unittest.TestCase):
     def render(self, width, theme='light'):
         SHOT['render'](self.cdp, self.page.as_uri(), theme, width, False, 1)
 
+    def render_workbench(self):
+        page = self.page.with_name("workbench.html")
+        skeleton = (ROOT / 'assets/skeleton.html').read_text()
+        board = '<div class="smh-board">' + '<section class="lane">A</section>' * 6 + '</div>'
+        page.write_text(re.sub(r'<main id="doc">.*?</main>', '<main id="doc">' + board + '</main>',
+                               skeleton.replace('<body>', '<body data-recipe="workbench">'), flags=re.S))
+        SHOT['render'](self.cdp, page.as_uri(), 'light', 1440, False, 1)
+
+    def test_workbench_print_layout(self):
+        self.render_workbench()
+        ev = self.cdp.eval
+        self.cdp.call('Emulation.setEmulatedMedia', media='print')
+        try:
+            self.assertEqual(ev("new Set(Array.from(document.querySelectorAll('.lane'), n => n.offsetLeft)).size"), 2)
+            self.assertEqual(ev("getComputedStyle(document.querySelector('main')).paddingBlock"), "0px")
+        finally:
+            self.cdp.call('Emulation.setEmulatedMedia', media='screen')
+
+    def test_table_search_after_section_replacement(self):
+        self.render_workbench()
+        ev = self.cdp.eval
+        ev("""const region = document.querySelector('#doc');
+            function replaceTable(names) {
+              region.innerHTML = '<div class="table-container"><table data-find-rows><tbody>' +
+                names.map(name => '<tr><td>' + name + '</td></tr>').join('') + '</tbody></table></div>';
+              showMeTables(region);
+            }
+            replaceTable(['A', 'B']);
+            region.querySelector('input').focus()""")
+        self.cdp.call('Input.insertText', text='A')
+        ev("replaceTable(['C', 'D']); region.querySelector('input').focus()")
+        self.cdp.call('Input.insertText', text='D')
+        self.assertEqual(ev("region.querySelectorAll('.row-finder').length"), 1)
+        self.assertEqual(ev("Array.from(region.querySelectorAll('tr')).filter(r => r.offsetHeight).map(r => r.innerText)"), ['D'])
+        self.assertIn('1 / 2', ev("region.querySelector('output').textContent"))
+
+    def test_dynamic_workbench(self):
+        self.render_workbench()
+        ev = self.cdp.eval
+        ev("""const doc = document.querySelector('#doc');
+            doc.innerHTML += '<table class="table sortable" data-find-rows><thead><tr><th>Name</th></tr></thead>' +
+              '<tbody><tr><td>B</td></tr><tr><td>A</td></tr></tbody></table>';
+            showMeTables(doc); showMeTables(doc);""")
+        self.assertEqual(ev("new Set(Array.from(doc.querySelectorAll('.lane'), n => n.offsetTop)).size"), 1)
+        self.assertEqual(ev("doc.querySelectorAll('.row-finder').length"), 1)
+        ev("doc.querySelector('th').click()")
+        self.assertEqual(ev("doc.querySelector('td').textContent"), "A")
+        ev("doc.querySelector('input').focus()")
+        self.cdp.call('Input.insertText', text='B')
+        self.assertEqual(ev("doc.querySelector('[data-find-miss]').textContent"), "A")
+        self.cdp.call('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=False)
+        self.assertEqual(ev("new Set(Array.from(doc.querySelectorAll('.lane'), n => n.offsetTop)).size"), 6)
+
     def test_lookup_print_and_export(self):
         self.render(390)
         ev = self.cdp.eval

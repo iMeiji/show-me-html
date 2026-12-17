@@ -6,6 +6,7 @@
 |---|---|---|
 | 核对一项判断 | 结论和最短的决定性证据同时可见；两个不同的判断各配一处原文。完整补丁或日志才收起。 | `data-reading="verify"`。用 `<section class="reading-pair"><header><h2>判断</h2></header><div>解释</div><div>证据</div></section>`。标题横跨两栏，手机先读解释再读证据。Git 证据见 `git-evidence.md`。 |
 | 理解为什么 | 开头给现象和当前解释。把对照条件、观测和推断按因果关系写，未知影响用一句 `.reading-note` 点明。没有时间顺序就不画时间线。 | `data-reading="explain"` 让解释沿一栏展开。遇到分支、阶段或前后变化，在对应位置画出关系。解读整篇文章见[文章解读](#文章解读)。 |
+| 调整多列分工 | 首屏直接展示可操作的看板、负载和调整结果。 | `<body data-recipe="workbench">` 搭配 `.smh-board`，不叠加 `data-reading`。动态表格见[组件清单](components.md#表格)。 |
 | 找到一条记录 | 查找入口和数据优先。先给口径，不先铺指标卡。窄屏只让表格容器横滚，键盘可进入。 | `data-reading="lookup"`。在 `.table-container[tabindex="0"]` 内用 `<table class="table sortable" data-find-rows>`，配 `thead`、`tbody` 和有意义的列名。长表可加 `data-preview-rows="6"`，默认交付全表，见[长表预览和筛选摘录](components.md#表格)。 |
 | 判断哪几项增长或下降 | 同一行对齐两期，显示原数、时期和单位。用同一满刻度表达大小，说明分母；分母或单位不同时分开。只查一个费用或阈值时用普通表。 | `data-reading="compare"`。逐行查两个原数用 `table[data-compare-max]`。要横向比较多个对象的变化，给同一张表加 `data-compare-view="panels"`，见[共同刻度小图](components.md#共同刻度小图)。 |
 
