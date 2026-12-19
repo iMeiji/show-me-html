@@ -141,7 +141,8 @@ show-me-html/
 ├── design-tokens.css           # Exported CSS custom properties
 ├── scripts/
 │   ├── evidence.py             # Resolve excerpts, citations and diffs from Git commits
-│   └── shoot.py                # Screenshots (full page or per element, 2×) + overflow check; stdlib + Chrome only
+│   ├── shoot.py                # Screenshots (full page or per element, 2×) + overflow check; stdlib + Chrome only
+│   └── collect_anthropic_corpus.py # Rebuild the first-party article metadata index
 ├── examples/reports/           # Rebuild four single-file reports
 ├── references/
 │   ├── architecture-review.md  # Experiments, release criteria, rollbacks and reader decisions
@@ -151,7 +152,11 @@ show-me-html/
 │   ├── math-and-data.md
 │   ├── patterns.md
 │   └── visual-direction.md
-├── docs/images/                # README screenshots
+├── docs/
+│   ├── anthropic-article-corpus-2026-12-20.md    # First-party article index and findings
+│   ├── anthropic-article-corpus-2026-12-20.json   # Machine-readable metadata index
+│   ├── anthropic-article-design-study-2026-12-20.md # Cross-article visual study
+│   └── images/                 # README screenshots
 ├── README.md
 ├── README.zh-CN.md
 ├── NOTICE

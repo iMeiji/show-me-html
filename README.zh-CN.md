@@ -141,7 +141,8 @@ show-me-html/
 ├── design-tokens.css           # 导出的 CSS 自定义属性
 ├── scripts/
 │   ├── evidence.py             # 从 Git 提交取源码、核对引用、展示差异
-│   └── shoot.py                # 截图（整页或按元素，2×）+ 溢出检查；只依赖标准库和 Chrome
+│   ├── shoot.py                # 截图（整页或按元素，2×）+ 溢出检查；只依赖标准库和 Chrome
+│   └── collect_anthropic_corpus.py # 重建一手文章元数据索引
 ├── examples/reports/           # 重建四份单文件报告
 ├── references/
 │   ├── architecture-review.md  # 实验裁决、阶段放行与回退、读者决定
@@ -151,7 +152,11 @@ show-me-html/
 │   ├── math-and-data.md
 │   ├── patterns.md
 │   └── visual-direction.md
-├── docs/images/                # README 截图
+├── docs/
+│   ├── anthropic-article-corpus-2026-12-20.md    # 一手文章索引与设计结论
+│   ├── anthropic-article-corpus-2026-12-20.json   # 机器可读的元数据索引
+│   ├── anthropic-article-design-study-2026-12-20.md # 跨文章视觉研究
+│   └── images/                 # README 截图
 ├── README.md
 ├── README.zh-CN.md
 ├── NOTICE

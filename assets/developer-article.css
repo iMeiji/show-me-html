@@ -70,7 +70,7 @@ body.developer-article .layout {display:block;max-width:none;margin:0;padding:0}
 }
 @media print {
   .developer-article #doc {padding-bottom:0}
-  body.developer-article {background:white;color:#141413}
+  body.developer-article {background:var(--paper);color:var(--ink)}
   #doc .dev-cover,#doc .dev-columns {display:block;padding:0;margin:0}
   #doc .dev-cover {padding-bottom:12pt;margin-bottom:12pt}#doc .dev-tile,.developer-article .toc {display:none!important}
   #doc .dev-heading h1 {margin-top:0;font-size:23pt}#doc .dev-meta {display:flex;flex-wrap:wrap;gap:16pt;margin-top:6pt}
