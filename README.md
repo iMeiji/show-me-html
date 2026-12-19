@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md)
 
 ---
 
-`show-me-html` is built on [hi-zhenyu/show-me-html](https://github.com/hi-zhenyu/show-me-html). It keeps the original skill's rules and references, and adds a ready-to-use visual base — `assets/skeleton.html` — so every generated page shares one consistent, shareable look with no external dependencies beyond optional, asynchronously loaded web fonts.
+`show-me-html` is built on [hi-zhenyu/show-me-html](https://github.com/hi-zhenyu/show-me-html). It keeps the original skill's rules and references, and adds a ready-to-use visual base — `assets/skeleton.html` — so every generated page shares one consistent, shareable look with no external dependencies beyond optional, asynchronously loaded web fonts. The shared visual system follows the Anthropic-derived tokens in [`DESIGN.md`](DESIGN.md), with CSS custom properties exported in [`design-tokens.css`](design-tokens.css).
 
 ## ✨ Highlights
 
@@ -137,6 +137,8 @@ show-me-html/
 ├── assets/
 │   ├── skeleton.html           # Visual base: CSS, theme / TOC / sort / copy scripts
 │   └── example-claude-code-review.html  # Sample output (not a template)
+├── DESIGN.md                   # Anthropic-derived visual analysis and tokens
+├── design-tokens.css           # Exported CSS custom properties
 ├── scripts/
 │   ├── evidence.py             # Resolve excerpts, citations and diffs from Git commits
 │   └── shoot.py                # Screenshots (full page or per element, 2×) + overflow check; stdlib + Chrome only

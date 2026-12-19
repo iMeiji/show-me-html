@@ -224,7 +224,7 @@ class ReadingTest(unittest.TestCase):
             try:
                 ev("document.querySelector('[data-theme-set=dark]').click()")
                 self.assertEqual(ev("document.querySelector('.theme-switch [aria-pressed=true]').dataset.themeSet"), 'dark')
-                self.assertEqual(ev("getComputedStyle(document.body).backgroundColor"), 'rgb(28, 28, 26)')
+                self.assertEqual(ev("getComputedStyle(document.body).backgroundColor"), 'rgb(20, 20, 19)')
             finally:
                 ev("document.querySelector('[data-theme-set=system]').click()")
 
@@ -374,7 +374,7 @@ class ReadingTest(unittest.TestCase):
         fragment = (ROOT / 'examples/shared-scale.fragment.html').read_text()
         page = self.panel_page(fragment)
         ev = self.cdp.eval
-        for width, theme, paper in ((1440, 'light', 'rgb(240, 239, 235)'), (390, 'dark', 'rgb(28, 28, 26)')):
+        for width, theme, paper in ((1440, 'light', 'rgb(250, 249, 245)'), (390, 'dark', 'rgb(20, 20, 19)')):
             SHOT['render'](self.cdp, page.as_uri(), theme, width, False, 1)
             self.assertEqual(ev('getComputedStyle(document.body).backgroundColor'), paper)
             self.assertLessEqual(ev('document.documentElement.scrollWidth'), width)

@@ -1,17 +1,17 @@
 /* Optional developer article. The builder embeds this sheet into the standalone page. */
 @media screen {
-  html:not(.dark):has(.developer-article) { --paper:#faf9f5; --ink:#141413; --hero:#c15f3c }
-  html.dark:has(.developer-article) { --paper:#1c1c1a; --ink:#f0efeb; --hero:#df8b6c }
+  html:not(.dark):has(.developer-article) { --paper:#faf9f5; --ink:#141413; --hero:var(--ink) }
+  html.dark:has(.developer-article) { --paper:#141413; --ink:#faf9f5; --hero:var(--ink) }
 }
 body.developer-article {
   --dev-gutter:clamp(27px,2.5vw,48px); --dev-h:95px; --dev-space:72px;
-  --dev-secondary:color-mix(in srgb,var(--ink) 76%,var(--paper)); --dev-sans:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
-  --dev-mono:"SFMono-Regular",Menlo,Consolas,"PingFang SC",monospace;
+  --dev-secondary:color-mix(in srgb,var(--ink) 62%,var(--paper)); --dev-sans:var(--font-sans);
+  --dev-serif:var(--font-serif); --dev-mono:var(--font-mono);
   font-family:var(--dev-sans); background:var(--paper); color:var(--ink)
 }
 .developer-article .page-chrome {height:var(--dev-h);border:0;box-shadow:none;background:var(--paper);z-index:20}
 .developer-article .dev-mast {height:100%;padding:0 var(--dev-gutter);display:flex;align-items:center;gap:1rem}
-.dev-mark {width:60px;height:44px;display:grid;align-items:center;color:#db7753}
+.dev-mark {width:60px;height:44px;display:grid;align-items:center;color:var(--ink)}
 .dev-mark svg {display:block;width:100%;height:100%}
 .dev-links {display:flex;align-items:center;justify-content:space-evenly;flex:1}
 .dev-links a,.dev-drawer nav a {font:400 12.5px/1.5 var(--dev-mono);letter-spacing:.03em;text-decoration:none;color:var(--dev-secondary)}
@@ -29,10 +29,10 @@ body.developer-article .layout {display:block;max-width:none;margin:0;padding:0}
 #doc .dev-cover,#doc .dev-columns {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:var(--dev-space) var(--dev-gutter);margin:0}
 #doc .dev-cover {border-bottom:1px solid var(--ink-8)}
 #doc .dev-heading,#doc .dev-copy {grid-column:5/13;min-width:0}
-#doc .dev-tile {display:grid;place-items:center;width:80px;height:80px;background:#dc7855;color:#161513}
+#doc .dev-tile {display:grid;place-items:center;width:80px;height:80px;background:var(--color-secondary);color:var(--ink)}
 .dev-tile svg {width:90%;height:90%}
 #doc .dev-heading h1 {max-width:720px;margin:27px 0 0;font:500 clamp(27px,2.375vw,36px)/1.2 var(--dev-sans);letter-spacing:-.035em;text-align:left}
-#doc .dev-deck {max-width:720px;margin:13.5px 0 0;color:var(--dev-secondary);font:400 18px/1.6 var(--dev-sans)}
+#doc .dev-deck {max-width:720px;margin:13.5px 0 0;color:var(--dev-secondary);font:400 18px/1.6 var(--dev-serif)}
 #doc .dev-category {display:none}
 #doc .dev-meta {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:30px 0 0;gap:0}
 .dev-meta dt,.dev-category {font:400 13.5px/16px var(--dev-mono);letter-spacing:.035em;color:var(--dev-secondary)}
@@ -40,7 +40,7 @@ body.developer-article .layout {display:block;max-width:none;margin:0;padding:0}
 .dev-meta dd::before {content:"└ ";font-family:var(--dev-mono);color:var(--ink-45)}
 #doc .dev-copy {max-width:700px;align-self:start}
 .dev-copy>section {margin:0 0 72px}.dev-copy>section:last-child {margin-bottom:0}
-#doc .dev-copy>section>p {max-width:660px;font:400 18px/1.7 var(--dev-sans);color:var(--dev-secondary);margin:0 0 14px}
+#doc .dev-copy>section>p {max-width:660px;font:400 18px/1.7 var(--dev-serif);color:var(--dev-secondary);margin:0 0 14px}
 #doc .dev-copy>section>h2 {margin:0 0 24px;font:550 15.75px/1.5 var(--dev-mono);letter-spacing:.035em}
 .dev-copy>section>*+* {margin-top:18px}
 @media screen and (min-width:901px) {

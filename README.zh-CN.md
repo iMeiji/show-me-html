@@ -16,7 +16,7 @@
 
 ---
 
-`show-me-html` 基于 [hi-zhenyu/show-me-html](https://github.com/hi-zhenyu/show-me-html)，保留原版的规则和参考文档，并加入一套开箱即用的视觉底板 `assets/skeleton.html`，让每次生成的页面风格统一、便于分享，除可选的异步网络字体外没有外部依赖。
+`show-me-html` 基于 [hi-zhenyu/show-me-html](https://github.com/hi-zhenyu/show-me-html)，保留原版的规则和参考文档，并加入一套开箱即用的视觉底板 `assets/skeleton.html`，让每次生成的页面风格统一、便于分享，除可选的异步网络字体外没有外部依赖。共享视觉系统遵循 [`DESIGN.md`](DESIGN.md) 中的 Anthropic 派生 token，CSS 自定义属性见 [`design-tokens.css`](design-tokens.css)。
 
 ## ✨ 功能亮点
 
@@ -137,6 +137,8 @@ show-me-html/
 ├── assets/
 │   ├── skeleton.html           # 视觉底板：CSS，主题 / 目录 / 排序 / 复制脚本
 │   └── example-claude-code-review.html  # 示例成品（不是模板）
+├── DESIGN.md                   # Anthropic 派生的视觉分析与 token
+├── design-tokens.css           # 导出的 CSS 自定义属性
 ├── scripts/
 │   ├── evidence.py             # 从 Git 提交取源码、核对引用、展示差异
 │   └── shoot.py                # 截图（整页或按元素，2×）+ 溢出检查；只依赖标准库和 Chrome

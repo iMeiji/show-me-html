@@ -108,6 +108,7 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 - **Git 证据。** 评审或故障报告要摘录源码、核对 `路径:行号` 或展示提交差异时，按 `references/git-evidence.md` 在 HTML 草稿中标记证据，用 `scripts/evidence.py` 生成固定提交的报告，再对成品做截图自检。逐条核对引用的原文是否支持结论。
 - **截图配图。** 要把图放进文档时，用 `scripts/shoot.py <page>.html --select '#board' '#ranking figure'` 按元素截图，加 `--theme dark` 或 `--width 390` 换主题和宽度。输出目录默认是 `$TMPDIR/show-me-html-shots/<页面名>/`，可用 `--out` 改。脚本自动查找 Chrome，找不到时设置 `CHROME=/path/to/chrome`。
 - **自包含。** 字体由底板从 Google Fonts 异步加载，取不到时回退到系统字体栈（`--font-serif`、`--font-sans`、`--font-mono`），离线也能正常阅读；除此之外不引用其他 CDN、外部脚本或图片。图表可以用内联 SVG/CSS，并按第 13 条在最终说明里写明理由。
+- **共享视觉系统。** 通用底板遵循根目录的 `DESIGN.md`，Anthropic 派生的 CSS token 另存于 `design-tokens.css`。页面内容和报告结构按任务决定，不复制分析样本的产品文案或页面故事。
 - **第 13 条的例外。** 离线报告、打印或截图优先用底板的 CSS/SVG。比较组别、时间趋势、参考线和异常时，从原表生成图和导出值，见 [组件用法](references/components.md#趋势参考线和异常)。堆叠条与因果图可用 `.smh-stack`、`.f-*`。需要密集数据点的缩放或悬停时，再按第 13 条选 ECharts。
 - **不编造数据。** 缺失的值写 `[DATA NEEDED: ...]`。自己算出的数字要标注算法，并说明原文没有这个数。
 - **每组数字注明来源。** 每张表、每个案例、每组关键数字后面都要跟一行小字（`.src`），写数据来源、时间范围和查询日期；不知道的写 `[DATA NEEDED: 来源与时间范围]`。

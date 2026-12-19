@@ -40,3 +40,9 @@
 - 对实际交付的 HTML 也执行上面的截图命令，检查桌面亮色、暗色、390 px 手机和打印。查看截图并实际操作受影响的控件。涉及导出时回读 Markdown 和 PDF，核对行数、原值、来源和打印后的状态恢复。
 - `scripts/shoot.py` 的 `render()` 默认模拟减少动态效果。验证动画时，渲染后显式设置 `prefers-reduced-motion: no-preference`，在动画中途反向操作。参考 `tests/test_reading.py` 的 `test_panel_reversal_starts_at_the_visible_height`，按动画进度取样，避免固定等待。
 - 成品默认是可离线阅读的单文件，命名为 `<slug>-YYYY-MM-DD.html`，同日重名加序号。清理敏感信息，报告、截图和临时产物放在仓库外。交付时说明实际验证范围和未验证项，区分本地提交与远端推送。
+
+## Design system
+
+- Follow DESIGN.md for the Anthropic-derived color, type, spacing, radius and component tokens.
+- Use the exported design-tokens.css variables through var(...) in shared styles. Keep the Anthropic Serif/Sans/Mono substitutes documented in DESIGN.md.
+- Keep page content and report structure specific to the project. Reuse the shared ivory canvas, hairline rules, oat surfaces and near-black bands without copying Anthropic's product copy or page story.
