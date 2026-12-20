@@ -523,6 +523,17 @@ Collage art sits in portrait tiles on the home (308px wide) and square tiles in 
 
 ## Components
 
+### Container rules
+
+Use the container role to choose geometry consistently. Content cards, metric
+tiles, alerts and method rails use the oat `surface-card` fill with
+`rounded.lg` and no shadow. Lists, tables, bands and row groups stay flat and
+use hairline rules. Charts, flow diagrams and other plotted evidence use a
+transparent surface, a 1px hairline border and `rounded.none`. The chart
+container may have padding and a scroll wrapper, but it does not become a
+rounded card. Shared CSS exposes these decisions as
+`--container-card-radius` and `--container-chart-radius`.
+
 ### Buttons
 
 **`button-primary`** — "Try Claude" under the "Claude Opus" title on model pages.

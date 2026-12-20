@@ -17,6 +17,14 @@
 
 ## 卡片与分组
 
+### 容器几何规则
+
+- `.card`、`.metric-band` 的指标单元、`.alert` 和 `.method-rail` 是内容卡，使用 `surface-card` 燕麦色填充、`rounded.lg` 圆角和无阴影。
+- `.fig-box`、`.smh-panel-frame`、流程图外框和表格容器是证据面板，使用透明底、1px `hairline` 边框和 `rounded.none`。宽图可以放进 `.fig-scroll`，滚动容器不改变图表几何。
+- 列表行、分隔带和表格保持平面，用细线表达分组，不套圆角卡片。
+
+共享底板通过 `--container-card-radius` 和 `--container-chart-radius` 固定这两类半径。页面局部样式不应重新把证据面板设成圆角填充卡。
+
 | 类 | 用途 | 最小片段 |
 | --- | --- | --- |
 | `.card` | 卡片，可选 `header` / `section` / `footer`；`data-size="sm"` 收紧内边距；`data-tone` 换淡底 | `<article class="card"><header><h3>标题</h3></header><section><p>…</p></section></article>` |

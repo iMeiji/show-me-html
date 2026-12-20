@@ -35,6 +35,10 @@ class ArticleExplainerTest(unittest.TestCase):
             with self.subTest(page=page.name, width=width):
                 SHOT['render'](cdp, page.as_uri(), 'light', width, False, 1)
                 self.assertLessEqual(cdp.eval('document.documentElement.scrollWidth'), width)
+                self.assertEqual(cdp.eval("getComputedStyle(document.querySelector('#review-path .join')).display"), 'grid')
+                self.assertNotEqual(cdp.eval("getComputedStyle(document.querySelector('#review-path .hop')).borderTopStyle"), 'none')
+                self.assertEqual(cdp.eval("getComputedStyle(document.querySelector('#pilot .export-state')).display"), 'none')
+                self.assertNotIn('- [ ]', cdp.eval("document.querySelector('main').innerText"))
                 links = cdp.eval("Array.from(document.querySelectorAll('main a[href]'), a => a.href.split('#')[0])")
                 self.assertIn(SOURCE, links)
                 # Check the rendered evidence and export, not text hidden in scripts or metadata.

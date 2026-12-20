@@ -307,6 +307,30 @@ def capture(cdp, path, clip, scale):
     print(f"  {path}  ({int(clip['width'] * scale)}×{int(clip['height'] * scale)})")
 
 
+def capture_page(cdp, out, stem, width, height, scale):
+    """Capture a page in texture-safe CSS-height segments.
+
+    Chrome's screenshot texture limit is 16,384 device pixels. Asking for a
+    taller clip can wrap the bitmap and silently duplicate the page beginning.
+    Keeping a margin below that limit also covers fractional device scales.
+    Each segment is a separate PNG so the caller can inspect the complete page
+    without a lossy stitcher or an implicit wraparound.
+    """
+    max_css_height = max(1, int(8000 / max(scale, 1)))
+    paths = []
+    y = 0
+    part = 1
+    while y < height:
+        segment_height = min(max_css_height, height - y)
+        suffix = "" if height <= max_css_height else f"-part-{part:03d}"
+        path = out / f"{stem}{suffix}.png"
+        capture(cdp, path, {"x": 0, "y": y, "width": width, "height": segment_height}, scale)
+        paths.append(path)
+        y += segment_height
+        part += 1
+    return paths
+
+
 def report(result, label):
     hits = result["hits"]
     if not hits and not result["pageScroll"]:
@@ -373,7 +397,7 @@ def main():
                             capture(cdp, out / f"{page.stem}-{name}-{slug(s)}{suffix}.png", clip, a.scale)
                 else:
                     h = cdp.eval("document.documentElement.scrollHeight")
-                    capture(cdp, out / f"{page.stem}-{name}.png", {"x": 0, "y": 0, "width": width, "height": h}, a.scale)
+                    capture_page(cdp, out, f"{page.stem}-{name}", width, h, a.scale)
             result = cdp.eval(f"({OVERFLOW_JS})({json.dumps(a.scope)})")
             found |= report(result, name)
     finally:

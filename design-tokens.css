@@ -125,6 +125,8 @@
   --radius-xl: 16px;
   --radius-full: 9999px;
   --radius-chart: 0px;
+  --container-card-radius: var(--radius-lg);
+  --container-chart-radius: var(--radius-chart);
 
   /* Chart treatment */
   --chart-radius: 0px;
