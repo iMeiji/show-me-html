@@ -18,9 +18,9 @@ body.developer-article {
 .dev-links a:hover,.dev-drawer a:hover {text-decoration:underline;color:var(--ink)}
 .dev-links small,.dev-drawer small {opacity:.65;font:inherit}
 .dev-tools,.dev-drawer {position:relative;margin:0;padding:0;border:0;background:transparent}
-.dev-tools summary,.dev-drawer summary {list-style:none;cursor:pointer;display:flex;align-items:center;gap:.8em;color:var(--paper);background:var(--ink);padding:6px 17px;font:500 16px/25px var(--dev-sans)}
+.dev-tools summary,.dev-drawer summary {list-style:none;cursor:pointer;display:flex;align-items:center;gap:.8em;color:var(--paper);background:var(--ink);min-height:44px;border-radius:9999px;padding:6px 17px;font:500 16px/25px var(--dev-sans)}
 .dev-tools summary::-webkit-details-marker,.dev-drawer summary::-webkit-details-marker {display:none}
-.dev-tools .chrome-actions,.dev-drawer nav {position:absolute;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--color-border);padding:9px;width:max-content;max-width:85vw;z-index:2}
+.dev-tools .chrome-actions,.dev-drawer nav {position:absolute;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:9px;width:max-content;max-width:85vw;z-index:2}
 .developer-article .dev-tools .chrome-actions {width:max-content;padding:9px}
 .dev-drawer {display:none}.dev-drawer summary {color:var(--ink);background:none;padding:4px;font-size:21px}
 .dev-drawer nav {display:grid;gap:10px}.dev-drawer nav a {padding:5px 14px}
@@ -58,6 +58,7 @@ body.developer-article .layout {display:block;max-width:none;margin:0;padding:0}
 @media (max-width:900px) {
   body.developer-article {--dev-h:73px;--dev-space:48px;--dev-gutter:27px}
   .dev-mark {width:46px}.dev-links {display:none}.dev-tools {margin-left:auto}.dev-drawer {display:block}
+  .dev-tools summary,.dev-drawer summary {width:44px;min-height:44px;justify-content:center;padding:0;font-size:21px}
   #doc .dev-cover,#doc .dev-columns {display:block}
   #doc .dev-tile,.developer-article .dev-columns>.toc {display:none}
   #doc .dev-category {display:inline-block;border:1px solid var(--ink-15,var(--color-border));padding:2px 8px;line-height:20px}

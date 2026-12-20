@@ -3478,6 +3478,14 @@ body.editorial #doc > section > .eyebrow {
   --radius-control: 0.5rem;
   --meta-size: 0.75rem;
   --meta-leading: 1.55;
+  --chart-radius: 0;
+  --chart-gap: 2rem;
+  --chart-pad: 1rem;
+  --chart-meta-size: 0.6667rem;
+  --chart-meta-leading: 1.5;
+  --chart-meta-track: 0.03em;
+  --chart-guide: var(--color-border);
+  --chart-track: var(--ink-8);
   --shadow-raised: none;
 }
 
@@ -3489,11 +3497,11 @@ html.dark,
   --danger-ink: #f0a898;
   --danger-fill: #3c2925;
   --danger-on: #141413;
-  --card: #262624;
-  --secondary: #30302e;
-  --muted: #262624;
-  --accent: #30302e;
-  --border: #3d3d3a;
+  --card: #1a1a18;
+  --secondary: #2a2a27;
+  --muted: #1a1a18;
+  --accent: #2a2a27;
+  --border: #2e2e2b;
   --input: #5e5d59;
 }
 
@@ -3636,6 +3644,122 @@ main > section:first-child > .lede {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-card);
+}
+.fig-box,
+.smh-panel-frame {
+  border-radius: var(--chart-radius);
+  background: transparent;
+}
+.fig-box {
+  margin-block: var(--chart-gap);
+  padding: var(--chart-pad);
+}
+.fig-title {
+  font: 500 .875rem/1.5 var(--font-mono);
+  letter-spacing: .02em;
+}
+.fig-sub,
+.fig-id,
+.fig-hint,
+.fig-status {
+  font-family: var(--font-mono);
+  font-size: var(--chart-meta-size);
+  line-height: var(--chart-meta-leading);
+  letter-spacing: var(--chart-meta-track);
+}
+.fig-status {
+  min-height: 0;
+  padding-block-start: .625rem;
+}
+.fig-status [data-pin] {
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.fig figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--chart-meta-size);
+  line-height: var(--chart-meta-leading);
+  letter-spacing: var(--chart-meta-track);
+}
+.smh-panel-frame {
+  padding: var(--chart-pad);
+}
+.smh-panel-toolbar {
+  font-family: var(--font-mono);
+  font-size: var(--chart-meta-size);
+  line-height: var(--chart-meta-leading);
+  letter-spacing: var(--chart-meta-track);
+  text-transform: uppercase;
+}
+.smh-panel-toolbar .btn {
+  min-inline-size: 7.25em;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: .25rem 0;
+  background: transparent;
+  font: 500 var(--chart-meta-size)/var(--chart-meta-leading) var(--font-mono);
+  letter-spacing: var(--chart-meta-track);
+  text-transform: uppercase;
+}
+.smh-panel-toolbar .btn:hover {
+  background: transparent;
+  color: var(--color-foreground);
+  border-block-end-color: var(--color-foreground);
+}
+.smh-panel-grid > div {
+  border-block-start-color: var(--chart-guide);
+}
+.smh-panel-mark {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+.smh-panel-mark :is(progress, .smh-panel-meter) {
+  border-radius: 0;
+}
+.smh-panel-mark progress,
+.table[data-shared-scale] progress {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: var(--chart-track);
+}
+.smh-panel-mark progress::-webkit-progress-bar,
+.table[data-shared-scale] progress::-webkit-progress-bar {
+  border-radius: 0;
+  background: var(--chart-track);
+}
+.smh-trend-key {
+  font: var(--chart-meta-size)/var(--chart-meta-leading) var(--font-mono);
+  letter-spacing: var(--chart-meta-track);
+  text-transform: uppercase;
+}
+.smh-trend-guides line {
+  stroke: var(--chart-guide);
+}
+.smh-trend-y,
+.smh-trend-x {
+  font-family: var(--font-mono);
+  font-size: var(--chart-meta-size);
+  line-height: var(--chart-meta-leading);
+  letter-spacing: var(--chart-meta-track);
+}
+.fig-dl {
+  min-height: 2.75rem;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: .25rem 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: 500 var(--chart-meta-size)/var(--chart-meta-leading) var(--font-mono);
+  letter-spacing: var(--chart-meta-track);
+  text-transform: uppercase;
+}
+.fig-dl:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 4px;
 }
 [data-recipe="share-card"] .chrome-actions {
   backdrop-filter: none;

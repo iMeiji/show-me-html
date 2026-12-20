@@ -1,0 +1,1439 @@
+{
+  "crawled_at": "2026-12-20T01:48:22+00:00",
+  "sample_count": 10,
+  "failure_count": 0,
+  "pages": [
+    {
+      "source": "claude.dev",
+      "section": "engineering",
+      "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "status": 200,
+      "final_url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "redirected": false,
+      "control_count": 18,
+      "control_patterns": 10,
+      "counts": {
+        "disclosure/menu": 1,
+        "button": 4,
+        "chart-download": 4,
+        "tabs": 9
+      },
+      "controls": [
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "btn",
+            "solid"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "menu",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "nav-burger"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "a",
+          "label": "",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "chart-download",
+          "tag": "button",
+          "label": "Download chart as PNG",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "fig-dl"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "art-table"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs-line"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab",
+            "on"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "div",
+          "label": "Load more posts",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "vm-row"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "claude.dev",
+      "section": "skills",
+      "url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "status": 200,
+      "final_url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "redirected": false,
+      "control_count": 13,
+      "control_patterns": 8,
+      "counts": {
+        "disclosure/menu": 1,
+        "button": 4,
+        "tabs": 8
+      },
+      "controls": [
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "btn",
+            "solid"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "menu",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "nav-burger"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "a",
+          "label": "",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs-line"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab",
+            "on"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "div",
+          "label": "Load more posts",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "vm-row"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "claude.dev",
+      "section": "tutorials",
+      "url": "https://claude.dev/blog/getting-started-with-claude-code-mods/",
+      "status": 200,
+      "final_url": "https://claude.dev/blog/getting-started-with-claude-code-mods/",
+      "redirected": false,
+      "control_count": 62,
+      "control_patterns": 17,
+      "counts": {
+        "disclosure/menu": 1,
+        "button": 26,
+        "tabs": 34,
+        "chart-download": 1
+      },
+      "controls": [
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "btn",
+            "solid"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "menu",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "nav-burger"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "a",
+          "label": "",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "figure",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "art-fig",
+            "art-video",
+            "art-video-tabs"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "Surface",
+          "role": "tablist",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "fig-tabs"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "tab",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "tabpanel",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "Play video: Token Weather's band as the context window fills: Clear at 18%, Showers at 67%, Storm at 81%",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "art-anim-play"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "Pause Token Weather's band as the context window fills: Clear at 18%, Showers at 67%, Storm at 81%",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "art-anim-toggle"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "chart-download",
+          "tag": "button",
+          "label": "Download chart as PNG",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "fig-dl"
+          ],
+          "in_nav": false,
+          "in_figure": true
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "art-table"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs-line"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab",
+            "on"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "div",
+          "label": "Load more posts",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "vm-row"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "claude.dev",
+      "section": "engineering",
+      "url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "status": 200,
+      "final_url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "redirected": false,
+      "control_count": 13,
+      "control_patterns": 8,
+      "counts": {
+        "disclosure/menu": 1,
+        "button": 4,
+        "tabs": 8
+      },
+      "controls": [
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "btn",
+            "solid"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "menu",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "nav-burger"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "a",
+          "label": "",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs-line"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab",
+            "on"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "div",
+          "label": "Load more posts",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "vm-row"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "claude.dev",
+      "section": "agents",
+      "url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "status": 200,
+      "final_url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "redirected": false,
+      "control_count": 13,
+      "control_patterns": 8,
+      "counts": {
+        "disclosure/menu": 1,
+        "button": 4,
+        "tabs": 8
+      },
+      "controls": [
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "btn",
+            "solid"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "menu",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "nav-burger"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "a",
+          "label": "",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs-line"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "div",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tabs"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab",
+            "on"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "tabs",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "tab"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "div",
+          "label": "Load more posts",
+          "role": "button",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "vm-row"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "anthropic.com",
+      "section": "research",
+      "url": "https://www.anthropic.com/research/redesigning-source-control",
+      "status": 200,
+      "final_url": "https://www.anthropic.com/research/redesigning-source-control",
+      "redirected": false,
+      "control_count": 21,
+      "control_patterns": 9,
+      "counts": {
+        "button-link": 3,
+        "disclosure/menu": 7,
+        "form-control": 1,
+        "button": 10
+      },
+      "controls": [
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "input",
+          "label": "Search",
+          "role": "combobox",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "form-control",
+          "tag": "input",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "Search",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "Open menu",
+          "role": "",
+          "variant": "tertiary",
+          "component": "Button",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "text-caption-1"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "anthropic.com",
+      "section": "research",
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "status": 200,
+      "final_url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "redirected": false,
+      "control_count": 20,
+      "control_patterns": 7,
+      "counts": {
+        "button-link": 2,
+        "disclosure/menu": 7,
+        "form-control": 1,
+        "button": 10
+      },
+      "controls": [
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "input",
+          "label": "Search",
+          "role": "combobox",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "form-control",
+          "tag": "input",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "Search",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "Open menu",
+          "role": "",
+          "variant": "tertiary",
+          "component": "Button",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "anthropic.com",
+      "section": "news",
+      "url": "https://www.anthropic.com/news/developing-computer-use",
+      "status": 200,
+      "final_url": "https://www.anthropic.com/news/developing-computer-use",
+      "redirected": false,
+      "control_count": 21,
+      "control_patterns": 9,
+      "counts": {
+        "button-link": 3,
+        "disclosure/menu": 7,
+        "form-control": 1,
+        "button": 10
+      },
+      "controls": [
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "input",
+          "label": "Search",
+          "role": "combobox",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "form-control",
+          "tag": "input",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "Search",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "Open menu",
+          "role": "",
+          "variant": "tertiary",
+          "component": "Button",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "text-caption-1"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "anthropic.com",
+      "section": "news",
+      "url": "https://www.anthropic.com/news/model-context-protocol",
+      "status": 200,
+      "final_url": "https://www.anthropic.com/news/model-context-protocol",
+      "redirected": false,
+      "control_count": 21,
+      "control_patterns": 9,
+      "counts": {
+        "button-link": 3,
+        "disclosure/menu": 7,
+        "form-control": 1,
+        "button": 10
+      },
+      "controls": [
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "input",
+          "label": "Search",
+          "role": "combobox",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "form-control",
+          "tag": "input",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "Search",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "Open menu",
+          "role": "",
+          "variant": "tertiary",
+          "component": "Button",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "text-caption-1"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    },
+    {
+      "source": "anthropic.com",
+      "section": "news",
+      "url": "https://www.anthropic.com/news/risk-report-updates",
+      "status": 200,
+      "final_url": "https://www.anthropic.com/news/risk-report-updates",
+      "redirected": false,
+      "control_count": 21,
+      "control_patterns": 9,
+      "counts": {
+        "button-link": 3,
+        "disclosure/menu": 7,
+        "form-control": 1,
+        "button": 10
+      },
+      "controls": [
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "f9ZZrG_corner-full",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "input",
+          "label": "Search",
+          "role": "combobox",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "form-control",
+          "tag": "input",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "Search",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "disclosure/menu",
+          "tag": "button",
+          "label": "Open menu",
+          "role": "",
+          "variant": "tertiary",
+          "component": "Button",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-icon-only"
+          ],
+          "in_nav": true,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [
+            "text-caption-1"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button-link",
+          "tag": "a",
+          "label": "AnchorButton",
+          "role": "",
+          "variant": "tertiary",
+          "component": "AnchorButton",
+          "classes": [
+            "f9ZZrG_corner-small",
+            "f9ZZrG_variant-tertiary",
+            "f9ZZrG_size-small",
+            "f9ZZrG_icon-format-trailing"
+          ],
+          "in_nav": false,
+          "in_figure": false
+        },
+        {
+          "kind": "button",
+          "tag": "button",
+          "label": "",
+          "role": "",
+          "variant": "",
+          "component": "",
+          "classes": [],
+          "in_nav": false,
+          "in_figure": false
+        }
+      ]
+    }
+  ]
+}
