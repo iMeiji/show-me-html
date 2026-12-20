@@ -39,6 +39,12 @@ class ArticleExplainerTest(unittest.TestCase):
                 self.assertNotEqual(cdp.eval("getComputedStyle(document.querySelector('#review-path .hop')).borderTopStyle"), 'none')
                 self.assertEqual(cdp.eval("getComputedStyle(document.querySelector('#pilot .export-state')).display"), 'none')
                 self.assertNotIn('- [ ]', cdp.eval("document.querySelector('main').innerText"))
+                if 'SMH_REVIEW_PAGE' in os.environ:
+                    SHOT['render'](cdp, page.as_uri(), 'dark', width, False, 1)
+                    self.assertGreater(
+                        float(cdp.eval("parseFloat(getComputedStyle(document.querySelector('#review-path .gate')).borderTopWidth)")),
+                        float(cdp.eval("parseFloat(getComputedStyle(document.querySelector('#review-path .join .hop')).borderTopWidth)")),
+                    )
                 links = cdp.eval("Array.from(document.querySelectorAll('main a[href]'), a => a.href.split('#')[0])")
                 self.assertIn(SOURCE, links)
                 # Check the rendered evidence and export, not text hidden in scripts or metadata.

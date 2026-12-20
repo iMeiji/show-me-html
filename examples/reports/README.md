@@ -34,6 +34,9 @@ python3 examples/reports/build_reports.py /tmp/reading-reports-updated
 
 运行 `python3 examples/reports/build_reports.py --developer-article /tmp/developer-reports` 可生成带目录、测量数据与复跑命令的桌面和手机复盘页。模板的制页步骤将 [样式](../../assets/developer-article.css) 嵌入成品，交付后可离线打开。桌面封面并排显示作者、分类和版本，移动端将分类移到标题上方，元数据按行显示。亮暗切换和 Markdown 导出在页首「阅读工具」中。[作者入口](developer_article.py) · [对照文章](https://claude.dev/blog/unhobbling-agent-harnesses/)
 
+ANR 全控件样本保留在仓库外。拿到历史 HTML 后运行
+`python3 scripts/rebuild_control_gallery.py <historical.html> <output.html>`，脚本会修正代码/解释双栏的阅读布局，再套用当前底板。截图仍使用 `python3 scripts/shoot.py <output.html> --matrix --strict`。
+
 ## 三份 Git 样本的布局依据
 
 在同一个 `f95c6c3` 底板上做了两个评审原型：A 把两条判断放在正文，原文放在收起的附录；B 把每条判断与对应原文放在一起。两个原型的判断、两段摘录、完整补丁相同。离线 Chrome 中，390 px 下从第一条判断的标题下缘到源码第 559 行上缘，A 展开一次后相距 369 px，B 不用展开，相距 157 px；1440 px 下分别是 350 和 138 px。选 B 是为了让核对不必切换上下文，不是因为测过读者阅读速度。

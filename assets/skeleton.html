@@ -3511,6 +3511,14 @@ html.dark,
   --accent: #2a2a27;
   --border: #2e2e2b;
   --input: #5e5d59;
+  /* Clay is the risk-gate emphasis color. Keep it visible against the dark paper. */
+  --tone-clay: #faf9f5;
+}
+html.dark #review-path .gate,
+.dark #review-path .gate {
+  border-width: 2px;
+  border-color: var(--tone);
+  background: color-mix(in oklab, var(--tone) 18%, var(--color-card));
 }
 
 body {
