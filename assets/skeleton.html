@@ -1707,7 +1707,8 @@ figure {
 /* .src 是脱离 figure 的来源行：表格、指标带、引文下面也要交代来源 */
 .fig-src,
 .src {
-  font: 400 .8125rem/1.65 var(--font-sans);
+  font: 400 var(--meta-size)/var(--meta-leading) var(--font-mono);
+  letter-spacing: .005em;
   overflow-wrap: anywhere;
   color: var(--color-muted-foreground);
   margin-top: 0.75rem;
@@ -2056,7 +2057,9 @@ code,
 }
 .toc-title {
   padding-inline-start: .25rem;
-  font-size: .8rem;
+  font-family: var(--font-mono);
+  font-size: var(--meta-size);
+  letter-spacing: .01em;
   color: var(--color-muted-foreground);
   font-weight: 550;
   line-height: 2rem;
@@ -3472,6 +3475,9 @@ body.editorial #doc > section > .eyebrow {
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
+  --radius-control: 0.5rem;
+  --meta-size: 0.75rem;
+  --meta-leading: 1.55;
   --shadow-raised: none;
 }
 
@@ -3550,7 +3556,7 @@ main > section:first-child > .lede {
 }
 .btn {
   min-height: 2.25rem;
-  border-radius: 0.625rem;
+  border-radius: var(--radius-control);
   padding: .5rem 1.5rem;
   background: var(--color-primary);
   color: var(--color-primary-foreground);
