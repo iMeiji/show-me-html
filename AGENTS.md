@@ -40,6 +40,7 @@
 - 对实际交付的 HTML 也执行上面的截图命令，检查桌面亮色、暗色、390 px 手机和打印。查看截图并实际操作受影响的控件。涉及导出时回读 Markdown 和 PDF，核对行数、原值、来源和打印后的状态恢复。
 - `scripts/shoot.py` 的 `render()` 默认模拟减少动态效果。验证动画时，渲染后显式设置 `prefers-reduced-motion: no-preference`，在动画中途反向操作。参考 `tests/test_reading.py` 的 `test_panel_reversal_starts_at_the_visible_height`，按动画进度取样，避免固定等待。
 - 成品默认是可离线阅读的单文件，命名为 `<slug>-YYYY-MM-DD.html`，同日重名加序号。清理敏感信息，报告、截图和临时产物放在仓库外。交付时说明实际验证范围和未验证项，区分本地提交与远端推送。
+- **Claude.dev 固定回归样本。** 修改共享底板、设计令牌、文章配方或交互控件后，必须重新生成并验收 `https://claude.dev/blog/solving-code-review-at-anthropic/` 对应的 Claude Code 文章样本。至少运行亮色、暗色、390px 手机和打印截图矩阵，并运行 `SMH_REVIEW_PAGE=<candidate> python3 -m unittest discover -s tests -p test_article_explainer.py -v`。候选 HTML 放在仓库外，交付时返回绝对路径。若改动涉及图表、代码、表格、折叠、标签页、筛选、Markdown 或打印，必须在该样本上实际操作受影响控件后再交付。
 
 ## Design system
 
