@@ -3354,6 +3354,8 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 .smh-stack{display:flex;gap:2px;height:2rem;border-radius:6px;overflow:hidden;margin-block:.5rem}
 .smh-stack>i{flex:0 1 var(--w);min-width:3px;display:flex;align-items:center;padding-inline:.5rem;overflow:hidden;font-style:normal;background:var(--tone,var(--ink-45));container-type:inline-size}
 .smh-stack b{font:600 .75rem var(--font-mono);color:var(--ink-fixed);white-space:nowrap}
+/* clay 段是正文墨色，标签改用纸色反白；暗色下 clay 是象牙色，纸色同样反过来 */
+.smh-stack>[data-tone="clay"] b{color:var(--paper)}
 @container (max-width:5rem){.smh-stack b{display:none}}
 .smh-legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:0;font-size:.78rem;color:var(--color-muted-foreground)}
 .smh-legend>span{display:inline-flex;align-items:center;gap:.35rem}

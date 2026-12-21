@@ -363,6 +363,27 @@ class ReadingTest(unittest.TestCase):
             self.assertIn('| Review | 0% | **30.1%** |', md)
             self.assertIn('| Review | 51% | — |', md)
 
+    def test_stack_labels_contrast_with_every_tone_in_both_themes(self):
+        tones = ('clay', 'fig', 'sky', 'cactus', 'olive', 'heather', 'kraft', 'manilla')
+        stack = ('<div class="smh-stack" role="img" aria-label="tones">'
+                 + ''.join(f'<i data-tone="{t}" style="--w:12.5%"><b>1</b></i>' for t in tones) + '</div>')
+        page = self.page.with_name('stack-tones.html')
+        skeleton = (ROOT / 'assets/skeleton.html').read_text()
+        page.write_text(re.sub(r'<main id="doc">.*?</main>', lambda _: '<main id="doc">' + stack + '</main>',
+                               skeleton, count=1, flags=re.S))
+        contrast = """Array.from(document.querySelectorAll('.smh-stack > i'), seg => {
+          const rgb = c => { const x = document.createElement('i'); x.style.color = c; document.body.append(x);
+            const v = getComputedStyle(x).color.match(/[\\d.]+/g).slice(0, 3).map(Number); x.remove(); return v; };
+          const lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+            return .2126 * r + .7152 * g + .0722 * b; };
+          const a = lum(getComputedStyle(seg).backgroundColor), b = lum(getComputedStyle(seg.querySelector('b')).color);
+          return [seg.dataset.tone, Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 10) / 10];
+        })"""
+        for theme in ('light', 'dark'):
+            SHOT['render'](self.cdp, page.as_uri(), theme, 1440, False, 1)
+            for tone, ratio in self.cdp.eval(contrast):
+                self.assertGreaterEqual(ratio, 3, f'{theme} {tone} stack label contrast {ratio}')
+
     def panel_page(self, fragment):
         page = self.page.with_name('shared-scale.html')
         skeleton = (ROOT / 'assets/skeleton.html').read_text()
