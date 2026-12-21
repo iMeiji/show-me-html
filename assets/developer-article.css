@@ -1,7 +1,7 @@
 /* Optional developer article. The builder embeds this sheet into the standalone page. */
 @media screen {
   html:not(.dark):has(.developer-article) { --paper:#faf9f5; --ink:#141413; --hero:var(--ink) }
-  html.dark:has(.developer-article) { --paper:#141413; --ink:#faf9f5; --hero:var(--ink) }
+  html.dark:has(.developer-article) { --paper:#1c1c1a; --ink:#f0efeb; --hero:var(--ink) }
 }
 body.developer-article {
   --dev-gutter:clamp(27px,2.5vw,48px); --dev-h:95px; --dev-space:72px;

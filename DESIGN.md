@@ -390,6 +390,15 @@ components:
     padding: 16px 0
 ---
 
+## Project overrides
+
+This file records the Anthropic site analysis. `assets/skeleton.html` follows it for spacing, radius, hairlines, controls and body type, with two deliberate exceptions:
+
+- **Paper and ink.** The skeleton keeps its own greyer paper: light `#f0efeb` paper with `#1c1c1a` ink, dark `#1c1c1a` paper with `#f0efeb` ink. Cards, borders and inputs are derived from these two values, not from the `{colors.canvas}` and oat swatches below.
+- **Headings.** Page h1 and h2 stay in the serif at regular weight; h3 and smaller labels use the sans. The sans-bold heading scale below describes Anthropic's site, not this skeleton.
+
+`design-tokens.css` is the raw export of this analysis and is not loaded by the skeleton.
+
 ## Overview
 
 Anthropic's site reads like a printed research journal. The page is warm ivory paper (`{colors.canvas}`, #faf9f5), text is a soft near-black (`{colors.ink}`), and the chrome has no brand hue: every control is a tone of oat or charcoal. Color arrives only through collage artwork on cards (engravings, grids, scraps of yellow, green and red paper) and the hero video, so the interface steps back and the writing and art speak.

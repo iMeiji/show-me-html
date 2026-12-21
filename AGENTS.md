@@ -46,4 +46,5 @@
 
 - Follow DESIGN.md for the Anthropic-derived color, type, spacing, radius and component tokens.
 - Use the exported design-tokens.css variables through var(...) in shared styles. Keep the Anthropic Serif/Sans/Mono substitutes documented in DESIGN.md.
-- Keep page content and report structure specific to the project. Reuse the shared ivory canvas, hairline rules, oat surfaces and near-black bands without copying Anthropic's product copy or page story.
+- Keep page content and report structure specific to the project. Reuse the shared hairline rules, card surfaces and dark bands without copying Anthropic's product copy or page story.
+- The skeleton keeps its own paper colors (light `#f0efeb` / `#1c1c1a`, dark `#1c1c1a` / `#f0efeb`) and serif h1/h2. See "Project overrides" in DESIGN.md before changing either.

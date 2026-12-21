@@ -53,8 +53,8 @@
 
   /* ── Design tokens · 原语层 ─────────────────────────────────────
      纸墨派生阅读层级，校注色用于定位与强调；危险独立于品牌色。 */
-  --ink: #141413;
-  --paper: #faf9f5;
+  --ink: #1c1c1a;
+  --paper: #f0efeb;
   --hero: var(--ink);
   --danger-ink: #8d3d2e;
   --danger-fill: #f3e5df;
@@ -62,7 +62,7 @@
   /* 反色用的两极镜像：暗卡把它们接到自己的 --ink / --paper 上 */
   --ink-rev: var(--paper);
   --paper-rev: var(--ink);
-  --tone-clay: #141413;
+  --tone-clay: var(--ink);
   --tone-fig: #8d6d72;
   --tone-sky: #6b8490;
   --tone-cactus: #71877d;
@@ -111,7 +111,7 @@
   /* 小字和焦点掺墨，提高纸面上的对比度。图形保留纯强调色。 */
   --hero-text: color-mix(in oklab, var(--hero) 60%, var(--ink));
   --link-accent: var(--hero-text); /* 原为主角色掺三成墨，卡面上只有 4.4:1 */
-  --ink-fixed: #141413;
+  --ink-fixed: #1c1c1a;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -174,8 +174,8 @@
 html.dark,
 .dark {
   color-scheme: dark;
-  --ink: #faf9f5;
-  --paper: #141413;
+  --ink: #f0efeb;
+  --paper: #1c1c1a;
   --hero: var(--ink);
   --danger-ink: #f0a898;
   --danger-fill: #3c2925;
@@ -3460,15 +3460,15 @@ body.editorial #doc > section > .eyebrow {
   --font-serif: "Source Serif 4", "Noto Serif SC", Georgia, "Iowan Old Style", "Times New Roman", serif;
   --font-sans: Inter, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", ui-monospace, monospace;
-  --ink: #141413;
-  --paper: #faf9f5;
+  --ink: #1c1c1a;
+  --paper: #f0efeb;
   --hero: var(--ink);
   --danger-ink: #8d3d2e;
   --danger-fill: #f3e5df;
   --danger-on: #fff;
   --ink-rev: var(--paper);
   --paper-rev: var(--ink);
-  --tone-clay: #141413;
+  --tone-clay: var(--ink);
   --tone-fig: #8d6d72;
   --tone-sky: #6b8490;
   --tone-cactus: #71877d;
@@ -3476,12 +3476,6 @@ body.editorial #doc > section > .eyebrow {
   --tone-heather: #83797a;
   --tone-kraft: #9a7d5f;
   --tone-manilla: #b09963;
-  --card: #f5f4ed;
-  --secondary: #e8e6dc;
-  --muted: #f5f4ed;
-  --accent: #e8e6dc;
-  --border: #dedcd1;
-  --input: #c2c0b6;
   --radius: 0.75rem;
   --radius-sm: 0.5rem;
   --radius-lg: 1rem;
@@ -3501,20 +3495,14 @@ body.editorial #doc > section > .eyebrow {
 
 html.dark,
 .dark {
-  --ink: #faf9f5;
-  --paper: #141413;
+  --ink: #f0efeb;
+  --paper: #1c1c1a;
   --hero: var(--ink);
   --danger-ink: #f0a898;
   --danger-fill: #3c2925;
   --danger-on: #141413;
-  --card: #1a1a18;
-  --secondary: #2a2a27;
-  --muted: #1a1a18;
-  --accent: #2a2a27;
-  --border: #2e2e2b;
-  --input: #5e5d59;
-  /* Clay is the risk-gate emphasis color. Keep it visible against the dark paper. */
-  --tone-clay: #faf9f5;
+  /* Clay follows the ink, so the risk gate stays visible against the dark paper. */
+  --tone-clay: var(--ink);
 }
 html.dark #review-path .gate,
 .dark #review-path .gate {
@@ -3539,28 +3527,9 @@ main :is(p, li, blockquote, figcaption) {
 main :is(.eyebrow, .lede, .src, .reading-note, .badge, .btn, .table, .row-finder, .method-rail, .toc, .smh-k, .smh-legend, .fig-title, .fig-sub, .fig-id, .fig-src, .fig-hint, .fig-status, .code-tools) {
   font-family: var(--font-sans);
 }
-main h1,
-main h2,
-main h3,
-main h4 {
-  font-family: var(--font-sans);
+/* Headings keep the project's serif title system (h1/h2 serif, h3 sans) defined above. */
+main :is(h1, h2, h3, h4) {
   color: var(--color-foreground);
-}
-main h1 {
-  font-size: clamp(2rem, 3.5vw, 2.625rem);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: 0;
-}
-main h2 {
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-main h3 {
-  font-size: 1.3125rem;
-  font-weight: 700;
-  line-height: 1.3;
 }
 main > section:first-child > .lede {
   color: var(--color-foreground);
