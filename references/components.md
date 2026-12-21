@@ -12,7 +12,7 @@
 | `.lede` | h1 下的导语段 | `<p class="lede">影响、状态、下一步</p>` |
 | `.metric-band` + `.stat-num` | 首屏 2–4 个关键数字 | `<div class="metric-band"><div><p>指标</p><p class="stat-num">2.4<small>%</small></p><p>说明</p></div></div>` |
 | `.src` | 表格、图、数字组下面的来源行 | `<p class="src">来源：…；范围：…；查询于 …</p>` |
-| `.hl` | 标题里唯一的答案词反色高亮 | `<h2>主因是<span class="hl">缓存</span></h2>` |
+| `.hl` | 结论型 h1、h2 里唯一的答案词反色高亮；问题式和中性标题不用 | `<h2>主因是<span class="hl">缓存</span></h2>` |
 | `.smh-k` | 卡片顶部的 mono 编号/类别行，带 `--tone-ink` 时随列着色 | `<p class="smh-k">01 · 类别</p>` |
 
 ## 卡片与分组
