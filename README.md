@@ -154,7 +154,6 @@ show-me-html/
 │   └── visual-direction.md
 ├── docs/
 │   ├── anthropic-article-corpus-2026-12-20.md    # First-party article index and findings
-│   ├── anthropic-article-corpus-2026-12-20.json   # Machine-readable metadata index
 │   ├── anthropic-article-design-study-2026-12-20.md # Cross-article visual study
 │   └── images/                 # README screenshots
 ├── README.md

@@ -154,7 +154,6 @@ show-me-html/
 │   └── visual-direction.md
 ├── docs/
 │   ├── anthropic-article-corpus-2026-12-20.md    # 一手文章索引与设计结论
-│   ├── anthropic-article-corpus-2026-12-20.json   # 机器可读的元数据索引
 │   ├── anthropic-article-design-study-2026-12-20.md # 跨文章视觉研究
 │   └── images/                 # README 截图
 ├── README.md
