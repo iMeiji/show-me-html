@@ -52,6 +52,16 @@ def verify_anr(page):
     proc, profile, cdp = SHOT["launch"](SHOT["find_chrome"]())
     try:
         open_page(cdp, proc, profile, page, 390)
+        check(
+            cdp.eval("!Array.from(document.querySelectorAll('main figcaption')).some(node => node.parentElement?.tagName !== 'FIGURE')"),
+            "ANR has a figcaption outside a figure",
+        )
+        SHOT["render"](cdp, page.as_uri(), "light", 1440, False, 1)
+        check(
+            cdp.eval("Array.from(document.querySelectorAll('main pre')).every(pre => pre.clientHeight >= Math.max(pre.scrollHeight - 2, pre.scrollHeight * .9))"),
+            "ANR desktop pre is clipped or internally scrolled",
+        )
+        SHOT["render"](cdp, page.as_uri(), "light", 390, False, 1)
         cdp.eval("document.querySelector('#anr-tab-table').click()")
         check(cdp.eval("document.querySelector('#anr-tab-table').getAttribute('aria-selected')") == "true", "ANR tab did not activate")
         field = "document.querySelector('#controls .row-search input')"

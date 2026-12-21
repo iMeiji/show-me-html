@@ -27,13 +27,36 @@ def fix_reading_pair(page):
     if not code or not explanation:
         raise ValueError("ANR control gallery: code or explanation material not found")
     explanation_body = explanation.group(1)
-    replacement = '''<div class="reading-pair" data-align="samples">
+    explanation_caption = re.search(
+        r'<figcaption>\s*<b>(.*?)</b>\s*<small>(.*?)</small>\s*</figcaption>',
+        explanation_body,
+        re.S,
+    )
+    explanation_source = re.search(r'<p class="src">(.*?)</p>', explanation_body, re.S)
+    if not explanation_caption or not explanation_source:
+        raise ValueError("ANR control gallery: explanation heading or source not found")
+    explanation_body = re.sub(
+        r'<figcaption>.*?</figcaption>\s*',
+        '<h4>{}</h4><p class="reading-note">{}</p>'.format(
+            explanation_caption.group(1).strip(), explanation_caption.group(2).strip(),
+        ),
+        explanation_body,
+        count=1,
+        flags=re.S,
+    )
+    source_text = explanation_source.group(1).strip()
+    replacement = '''<section class="reading-pair">
     <header><h3>代码证据和解释并排</h3><p>代码只保留决定性路径，完整命令和原表仍可复制。</p></header>
-    <div class="reading-explanation">{explanation}</div>
-    <div><figure class="reading-sample smh-evidence">{code}</figure></div>
-  </div>
+    <div class="reading-explanation">
+      {explanation}
+    </div>
+    <div class="reading-code">
+      <figure class="reading-sample smh-evidence">{code}</figure>
+      <p class="src">{source}</p>
+    </div>
+  </section>
 
-  <div class="tabs">'''.format(explanation=explanation_body, code=code.group(1))
+  <div class="tabs">'''.format(explanation=explanation_body, code=code.group(1), source=source_text)
     return page[:match.start()] + replacement + page[match.end():]
 
 
