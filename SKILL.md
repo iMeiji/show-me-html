@@ -94,7 +94,7 @@ Bad-looking HTML is worse than good markdown. If the result looks like a generic
 
 基于 hi-zhenyu 的 [show-me-html](https://github.com/hi-zhenyu/show-me-html)（MIT）。上面的流程和规则保持原版不变，下面只是在其上追加的约定。
 
-- **先选读法，再逐节选表达。** 按 [阅读布局](references/reading-layouts.md) 决定首屏和阅读顺序。标题可以直接写结论，让读者从目录认出要解决的问题。写 HTML 前，逐节找出读者要比较的量、要追踪的路径或要执行的动作，选能直接看出关系的表达。`data-reading` 不限制可用组件。以 `assets/skeleton.html` 为底，替换 `<title>`、`.chrome-title` 和 `main#doc`，沿用主题、导航、打印与导出。
+- **先选版式，再逐节选表达。** 按 [阅读布局](references/reading-layouts.md) 从默认、解释、对照、查找、工作台里选一种，拿不准用默认。交付时用一句话说明选了哪种、为什么。标题可以直接写结论，让读者从目录认出要解决的问题。写 HTML 前，逐节找出读者要比较的量、要追踪的路径或要执行的动作，选能直接看出关系的表达。版式不限制可用组件。以 `assets/skeleton.html` 为底，替换 `<title>`、`.chrome-title` 和 `main#doc`，沿用主题、导航、打印与导出。
 - **结论型标题圈出答案词。** h1、h2 直接给出结论时，用 `<span class="hl">` 圈出答案本身，例如 `<h2>回滚上升的主因是<span class="hl">缓存失效</span></h2>`。每个标题只圈一处，只圈答案词，不圈整句。问题式、范围式或中性的标题不圈。
 - **解读博客或长文时**，先读[文章解读的选版与验收](references/reading-layouts.md#文章解读)，对照[代码评审样本](assets/example-claude-code-review.html)的首屏和正文结构。交付前看桌面和手机截图，确认不通读段落也能找到核心判断和最重要的证据。
 - **技术说明**跟一项真实输入直到输出：用草稿示例说明作者选了什么，用处理该输入的源码证明程序做了什么。解析与渲染是不同的判断，分别给出决定性原文。

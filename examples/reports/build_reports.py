@@ -91,7 +91,7 @@ def main():
 
     skeleton = (REPO / SKELETON).read_text(encoding='utf-8')
     drafts = (
-        ('table-fix-review.html', '折叠表格宽度与中文标签大小写评审', 'verify',
+        ('table-fix-review.html', '折叠表格宽度与中文标签大小写评审', 'compare',
          (HERE / 'review.fragment.html').read_text(encoding='utf-8')),
         ('table-overflow-incident.html', '折叠表格右缘溢出复盘', 'explain',
          (HERE / 'incident.fragment.html').read_text(encoding='utf-8')),
@@ -102,7 +102,7 @@ def main():
     pages = []
     for name, title, reading, body in drafts:
         page = render_page(skeleton, title, body, reading)
-        if reading == 'verify':
+        if '<!-- smh:' in body:
             page = evidence['Draft'](page, snapshot).render()
         if args.developer_article and reading == 'explain':
             # Keep the existing measurements and commands as the body of the article.

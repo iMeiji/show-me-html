@@ -40,6 +40,16 @@ def local_scripts(source):
     return re.findall(r"<script\b(?![^>]*data-show-me)[^>]*>.*?</script>", before_toc, re.S)
 
 
+def current_layout(body_open, main):
+    """Map layouts that the skeleton has merged or dropped to the ones it still styles."""
+    recipe = re.search(r'\s+data-recipe="([^"]*)"', body_open)
+    if recipe and recipe.group(1) != "workbench":
+        body_open = body_open.replace(recipe.group(0), "", 1)
+        if recipe.group(1) == "incident-report" and "data-reading=" not in main.split(">", 1)[0]:
+            main = main.replace("<main", '<main data-reading="explain"', 1)
+    return body_open, re.sub(r'^(<main\b[^>]*\bdata-reading=)"verify"', r'\1"compare"', main)
+
+
 def rebuild(source_path, output_path):
     source = source_path.read_text(encoding="utf-8")
     skeleton = SKELETON.read_text(encoding="utf-8")
@@ -47,18 +57,19 @@ def rebuild(source_path, output_path):
     chrome_title = one(r'<span class="chrome-title">(.*?)</span>', source, "chrome title").group(1)
     body_open = one(r"<body\b[^>]*>", source, "body").group(0)
     main = one(r"<main\b[^>]*>.*?</main>", source, "main").group(0)
+    body_open, main = current_layout(body_open, main)
 
     skeleton = re.sub(r"<title>.*?</title>", f"<title>{title}</title>", skeleton, count=1, flags=re.S)
     skeleton = re.sub(
         r'<span class="chrome-title">.*?</span>',
         f'<span class="chrome-title">{chrome_title}</span>', skeleton, count=1, flags=re.S,
     )
-    skeleton = re.sub(r"<body\b[^>]*>", body_open, skeleton, count=1)
-    skeleton = re.sub(r"<main\b[^>]*>.*?</main>", main, skeleton, count=1, flags=re.S)
+    skeleton = re.sub(r"<body\b[^>]*>", lambda _: body_open, skeleton, count=1)
+    skeleton = re.sub(r"<main\b[^>]*>.*?</main>", lambda _: main, skeleton, count=1, flags=re.S)
 
     styles = local_styles(source)
     if styles:
-        skeleton = skeleton.replace("</head>", "\n" + "\n".join(styles) + "\n</head>", 1)
+        skeleton = re.sub(r"[ \t]*</head>", lambda _: "\n".join(styles) + "\n</head>", skeleton, count=1)
     scripts = local_scripts(source)
     if scripts:
         skeleton = skeleton.replace("<!-- 右侧目录", "\n" + "\n".join(scripts) + "\n      <!-- 右侧目录", 1)

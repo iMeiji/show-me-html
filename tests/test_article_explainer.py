@@ -35,16 +35,18 @@ class ArticleExplainerTest(unittest.TestCase):
             with self.subTest(page=page.name, width=width):
                 SHOT['render'](cdp, page.as_uri(), 'light', width, False, 1)
                 self.assertLessEqual(cdp.eval('document.documentElement.scrollWidth'), width)
-                self.assertEqual(cdp.eval("getComputedStyle(document.querySelector('#review-path .join')).display"), 'grid')
-                self.assertNotEqual(cdp.eval("getComputedStyle(document.querySelector('#review-path .hop')).borderTopStyle"), 'none')
+                # The archived page draws its own boxes. New pages use the shared flow component.
+                shared = cdp.eval("!!document.querySelector('#review-path .flow-path')")
+                group, step = ('.flow-together > ol', '.flow-path > li') if shared else ('.join', '.hop')
+                self.assertEqual(cdp.eval(f"getComputedStyle(document.querySelector('#review-path {group}')).display"), 'grid')
+                self.assertEqual(cdp.eval("document.querySelectorAll('#review-path :is(.hop, .flow-path li:not(.flow-together))').length"), 7)
+                self.assertGreater(cdp.eval(f"document.querySelector('#review-path {step}').offsetHeight"), 0)
                 self.assertEqual(cdp.eval("getComputedStyle(document.querySelector('#pilot .export-state')).display"), 'none')
                 self.assertNotIn('- [ ]', cdp.eval("document.querySelector('main').innerText"))
-                if 'SMH_REVIEW_PAGE' in os.environ:
+                if shared:
                     SHOT['render'](cdp, page.as_uri(), 'dark', width, False, 1)
-                    self.assertGreater(
-                        float(cdp.eval("parseFloat(getComputedStyle(document.querySelector('#review-path .gate')).borderTopWidth)")),
-                        float(cdp.eval("parseFloat(getComputedStyle(document.querySelector('#review-path .join .hop')).borderTopWidth)")),
-                    )
+                    fill = "getComputedStyle(document.querySelector('#review-path .flow-path > {}'), '::before').backgroundColor"
+                    self.assertNotEqual(cdp.eval(fill.format('.flow-gate')), cdp.eval(fill.format('li:first-child')))
                 links = cdp.eval("Array.from(document.querySelectorAll('main a[href]'), a => a.href.split('#')[0])")
                 self.assertIn(SOURCE, links)
                 # Check the rendered evidence and export, not text hidden in scripts or metadata.

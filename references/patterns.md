@@ -24,7 +24,7 @@ Use for implementation plans, strategy options, project sequencing, technical ap
 
 For architecture reviews, connect each experiment to the change it supports and each release criterion to a rollback action. [Architecture review guide](architecture-review.md)
 
-For an editorial long read, set `<body class="editorial">`. It pairs serif titles and chapters with a 40rem prose column, a left desktop outline, and full-width figures. Keep `h1`, `.lede`, and chapter headings directly inside the sections of `main#doc`. The [Claude article layout](https://claude.com/resources/articles/claude-duet-waitlist-lifted) informed this option.
+Only when the user asks for an editorial long read, set `<body class="editorial">`. It pairs serif titles and chapters with a 40rem prose column, a left desktop outline, and full-width figures. Keep `h1`, `.lede`, and chapter headings directly inside the sections of `main#doc`. The [Claude article layout](https://claude.com/resources/articles/claude-duet-waitlist-lifted) informed this option.
 
 ## Code review and PR writeup
 
@@ -169,7 +169,8 @@ Avoid a styled transcript where each source heading becomes the same heading plu
 
 Use when structure is clearer as a drawing.
 
-- Prefer inline SVG for flowcharts, architecture, state machines, process maps, and technical illustrations.
+- For a process that runs top to bottom, including steps with parallel conditions, use `.flow-path` from [components.md](components.md). It reflows on phones without a second drawing. Do not hand-draw boxes and connectors with page CSS.
+- Prefer inline SVG when the relations are the point: branches that rejoin, loops, architecture, state machines, and technical illustrations.
 - Keep text selectable and meaningful; use `<title>` and `<desc>` for SVGs.
 - Draw the main path boldly and secondary/error paths quietly.
 - If there are many details, make the diagram navigational and show detail in a panel.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOT = runpy.run_path(str(ROOT / 'scripts/shoot.py'))
-READINGS = (None, 'verify', 'explain', 'lookup', 'compare')
+READINGS = (None, 'explain', 'lookup', 'compare')
 TONES = ('clay', 'fig', 'sky', 'cactus', 'olive', 'heather', 'kraft', 'manilla')
 TITLE = '<h1>底板七周长了六成，<br>主要来自<span class="hl">三次提交</span></h1>'
 SRC = '<p class="src">来源：测试数据</p>'
@@ -85,7 +85,7 @@ class VisualDetailsTest(unittest.TestCase):
         body = (f'<section>{TITLE}</section><section><h2>一节</h2><h3>小节</h3></section>'
                 '<section class="reading-pair"><header><h2>判断</h2></header><div>a</div><div>b</div></section>'
                 '<section><div class="reading-grid"><section><h2>并排</h2></section></div></section>')
-        for reading, recipe in [(r, None) for r in READINGS] + [(None, 'incident-report')]:
+        for reading, recipe in [(r, None) for r in READINGS] + [(None, 'workbench')]:
             with self.subTest(reading=reading, recipe=recipe):
                 self.render(body, reading=reading, recipe=recipe)
                 fonts = self.js("""const probe = document.body.appendChild(document.createElement('i'));
@@ -95,9 +95,36 @@ class VisualDetailsTest(unittest.TestCase):
                 self.assertEqual(fonts['title'], [[fonts['serif'], '400']] * 4)
                 self.assertEqual(fonts['small'], [[fonts['sans'], '600']])
 
+    def test_documented_layouts_are_the_ones_the_skeleton_styles(self):
+        guide = (ROOT / 'references/reading-layouts.md').read_text(encoding='utf-8')
+        for marker, names in (('data-reading', {'explain', 'compare', 'lookup'}), ('data-recipe', {'workbench'})):
+            css = set(re.findall(rf'\[{marker}="([\w-]+)"\]', self.base))
+            self.assertEqual(css, names)
+            self.assertEqual(set(re.findall(rf'{marker}="([\w-]+)"', guide)), names)
+
+    def test_layouts_differ_in_width_but_share_one_title(self):
+        seen = {}
+        for reading, recipe in [(r, None) for r in READINGS] + [(None, 'workbench')]:
+            self.render(f'<section>{TITLE}<p class="lede">导语</p></section>' + '<section><h2>一节</h2></section>' * 3,
+                        2000, reading=reading, recipe=recipe)
+            seen[reading or recipe or 'default'] = self.js("""const c = s => getComputedStyle(document.querySelector(s));
+                return [document.querySelector('#doc > section').getBoundingClientRect().width, c('h1').fontSize, c('h1').lineHeight, c('.lede').font]""")
+        self.assertEqual({k: round(v[0]) for k, v in seen.items()},
+                         {'default': 832, 'explain': 768, 'compare': 992, 'lookup': 1088, 'workbench': 1600})
+        self.assertEqual(len({tuple(v[1:]) for k, v in seen.items() if k != 'lookup'}), 1, seen)
+
+    def test_rebuild_moves_old_reports_to_current_layouts(self):
+        move = runpy.run_path(str(ROOT / 'scripts/rebuild_article.py'))['current_layout']
+        body, main = '<body data-recipe="{}" data-reply>', '<main id="doc">x</main>'
+        self.assertEqual(move(body.format('incident-report'), main), ('<body data-reply>', '<main data-reading="explain" id="doc">x</main>'))
+        self.assertEqual(move(body.format('status-report'), main), ('<body data-reply>', main))
+        self.assertEqual(move(body.format('workbench'), main), (body.format('workbench'), main))
+        self.assertEqual(move('<body>', '<main id="doc" data-reading="verify">data-reading="verify"</main>'),
+                         ('<body>', '<main id="doc" data-reading="compare">data-reading="verify"</main>'))
+
     def test_highlight_never_covers_the_line_above(self):
         for reading, recipe, lang in [(r, None, None) for r in (*READINGS, 'editorial')] + [
-                (None, 'incident-report', None), (None, 'incident-report', 'en')]:
+                (None, 'workbench', None), (None, None, 'en')]:
             for width in (390, 1440):
                 with self.subTest(reading=reading, recipe=recipe, lang=lang, width=width):
                     self.render(f'<section>{TITLE}</section>', width, reading=reading, recipe=recipe, lang=lang)
@@ -121,11 +148,9 @@ class VisualDetailsTest(unittest.TestCase):
 
     def test_light_text_on_dark_fills_keeps_its_fill_on_paper(self):
         self.render("""<section><h1>打印</h1><article class="card" data-variant="ink"><p>结论</p></article>
-            <button class="btn">主要</button><button class="btn" data-variant="destructive">删除</button></section>
-            <section data-recipe="animation-proto"><div class="prototype-stage">舞台</div></section>
-            <section data-recipe="feature-explainer"><div class="request-path"><div><p>一步</p></div></div></section>""", 718, printing=True)
-        self.assertEqual(self.js("""return ['.card', 'main .btn:not([data-variant])', 'main .btn[data-variant]', '.prototype-stage'].map(s => getComputedStyle(document.querySelector(s)).printColorAdjust)
-            .concat(getComputedStyle(document.querySelector('.request-path > div'), '::before').printColorAdjust)"""), ['exact'] * 5)
+            <button class="btn">主要</button><button class="btn" data-variant="destructive">删除</button></section>""", 718, printing=True)
+        self.assertEqual(self.js("""return ['.card', 'main .btn:not([data-variant])', 'main .btn[data-variant]']
+            .map(s => getComputedStyle(document.querySelector(s)).printColorAdjust)"""), ['exact'] * 3)
 
     def test_short_values_stay_whole_on_screen_and_paper(self):
         note = 'Add interactive architecture reviews, annotated charts and article layouts for every report'
@@ -183,7 +208,6 @@ class VisualDetailsTest(unittest.TestCase):
 
     def test_rarely_used_controls_render_as_designed(self):
         card = '<article class="card"><header><h4>标题</h4><span class="badge">在架</span></header><section><p>正文</p></section></article>'
-        lane = f'<section class="lane" data-tone="sky"><h3><span class="badge" data-tone="sky">列</span></h3>{card * 2}</section>'
         self.render(f"""<section><h1>控件</h1>
             <math display="block"><mfrac><mi>a</mi><mi>b</mi></mfrac></math>
             <button class="btn" id="off" data-variant="outline" aria-pressed="false">关</button><button class="btn" id="on" data-variant="outline" aria-pressed="true">开</button>
@@ -191,26 +215,60 @@ class VisualDetailsTest(unittest.TestCase):
             <div class="input-group"><input class="input"><button class="btn">查找</button></div>
             <fieldset class="fieldset"><legend>组</legend><div class="field"><label><input type="checkbox" disabled> 不可用</label></div></fieldset>
             <nav class="breadcrumb"><ol><li>首页</li></ol></nav><aside class="method-rail"><p id="rail">口径</p></aside>{card}</section>
-            <section data-recipe="approach-compare"><div class="comparison-grid">{card * 2}<p class="recommendation">建议</p></div></section>
-            <section data-recipe="pr-writeup"><div class="file-tour"><div data-step="01"><strong id="step">a.py</strong></div></div></section>
-            <section data-recipe="triage-board"><div class="board">{lane}</div></section>
-            <section data-recipe="text-tuner"><div class="tuner-workspace"><div style="height:40rem">a</div><div id="short">b</div></div></section>""")
+            <section><h2>结构</h2><div class="comparison-grid">{card * 2}<p class="recommendation">建议</p></div>
+            <ol class="milestone-spine"><li><strong id="step">试点</strong><p>范围</p></li><li><strong>推广</strong></li></ol>
+            <ol class="incident-timeline"><li id="moment">11:30 报错</li><li>12:10 恢复</li></ol></section>""")
         got = self.js("""const q = s => document.querySelector(s), r = s => q(s).getBoundingClientRect(), c = s => getComputedStyle(q(s));
-            const main = r('#doc > section'), lane = r('.lane'), cards = document.querySelectorAll('.lane .card');
+            const main = r('#doc > section'), dot = getComputedStyle(q('#moment'), '::before');
             return {fraction: r('mfrac').width, column: main.width, pressed: c('#on').backgroundColor !== c('#off').backgroundColor,
               larger: r('#lg').width > r('#md').width && r('#lg').height > r('#md').height, corner: c('.input-group .btn').borderStartStartRadius,
               fieldset: r('.fieldset').left - main.left, disabled: c('.fieldset label').opacity,
               small: [c('.breadcrumb li').fontSize, c('#rail').fontSize], header: Math.abs(r('.card h4').top - r('.card .badge').top),
               options: r('.comparison-grid').right - r('.comparison-grid > .card:nth-child(2)').right,
-              step: r('#step').left - r('.file-tour').left, inset: cards[0].getBoundingClientRect().left - lane.left,
-              between: cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().bottom, tuner: r('.tuner-workspace').bottom - r('#short').bottom};""")
+              pair: r('.comparison-grid > .card').width - r('.comparison-grid > .card:nth-child(2)').width,
+              advice: r('.recommendation').width - r('.comparison-grid').width,
+              step: r('#step').left - main.left, moment: r('#moment').left - main.left, dot: parseFloat(dot.width),
+              number: getComputedStyle(q('.milestone-spine > li'), '::before').content, markers: [c('.milestone-spine').listStyleType, c('.incident-timeline').listStyleType]};""")
         self.assertLess(got['fraction'], got['column'] / 4)
         self.assertTrue(got['pressed'], 'a pressed button looks like the others')
         self.assertTrue(got['larger'], 'the large button is not larger')
         self.assertEqual([got['corner'], got['disabled'], got['small']], ['0px', '0.5', ['13px', '14px']])
         self.assertLess(got['header'], 4)
-        for key, value in (('fieldset', 0), ('options', 0), ('step', 64), ('inset', 12), ('between', 8), ('tuner', 1)):
+        self.assertEqual([got['number'], got['markers']], ['counter(milestone, decimal-leading-zero)', ['none', 'none']])
+        for key, value in (('fieldset', 0), ('options', 0), ('pair', 0), ('advice', 0), ('step', 34.6), ('moment', 20), ('dot', 8)):
             self.assertAlmostEqual(got[key], value, delta=1, msg=key)
+
+    def test_flow_keeps_its_numbers_and_reflows_on_phones(self):
+        step = '<li{}><strong>{}</strong><p>运行测试与构建，界面改动还要对照截图</p></li>'
+        group = '<li class="flow-together"><p>都要满足</p><ol>' + ''.join(step.format('', n) for n in ('缺陷', '安全', '集成')) + '</ol></li>'
+        body = ('<section><h1>流程</h1><figure class="fig-box"><ol class="flow-path">' + step.format('', '验证') + group
+                + step.format(' class="flow-gate"', '审批') + step.format('', '发布') + '</ol></figure></section>')
+        self.cdp.call('Accessibility.enable')
+        self.addCleanup(self.cdp.call, 'Accessibility.disable')
+        for width, printing, stacked in ((1440, False, False), (718, True, False), (390, False, True), (320, False, True)):
+            with self.subTest(width=width):
+                self.render(body, width, printing=printing)
+                # Computed styles only show the counter() call, so read the generated numbers from the accessibility tree.
+                tree = self.cdp.call('Accessibility.getFullAXTree')['nodes']
+                nodes, stack, numbers = {n['nodeId']: n for n in tree}, [tree[0]['nodeId']], []
+                while stack:
+                    node = nodes.get(stack.pop(), {})
+                    stack += reversed(node.get('childIds', []))
+                    name = node.get('name', {}).get('value', '').strip()
+                    if node.get('role', {}).get('value') == 'StaticText' and re.fullmatch(r'\d\d', name):
+                        numbers.append(name)
+                self.assertEqual(numbers, ['01', '02', '03', '04', '05', '06'])
+                got = self.js("""const box = e => e.getBoundingClientRect(), all = s => Array.from(document.querySelectorAll(s), box);
+                    const cells = all('.flow-together > ol > li'), steps = all('.flow-path > li > strong'), frame = box(document.querySelector('.fig-box'));
+                    return {tops: cells.map(r => r.top), lefts: cells.map(r => r.left), steps: steps.map(r => r.left),
+                      inside: cells.every(r => r.left >= frame.left && r.right <= frame.right), page: document.documentElement.scrollWidth};""")
+                same, varied = ('lefts', 'tops') if stacked else ('tops', 'lefts')
+                self.assertEqual([len(set(got[same])), len(set(got[varied])), len(set(got['steps']))], [1, 3, 1])
+                self.assertTrue(got['inside'])
+                self.assertLessEqual(got['page'], width)
+        lines = [line.strip() for line in self.cdp.eval('showMeMarkdown()').splitlines() if '**' in line or '都要满足' in line]
+        self.assertEqual([line.split(' ', 1)[0] for line in lines], ['1.', '-', '2.', '3.', '4.', '5.', '6.'])
+        self.assertTrue(lines[0].startswith('1. **验证** 运行'), lines[0])
 
     def test_dialog_inside_a_section_opens_in_the_middle(self):
         dialog = '<dialog><header><h3>确认</h3></header><section><p>说明</p></section><footer><form method="dialog"><button class="btn">取消</button><button class="btn">确定</button></form></footer></dialog>'

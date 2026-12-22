@@ -2,7 +2,7 @@
 
 `assets/skeleton.html` 已经带的类。写页面自己的 `<style>` 之前先在这里找；能拼出来就不另起类名。颜色一律走 `data-tone`（clay / fig / sky / cactus / olive / heather / kraft / manilla），它给元素提供 `--tone`、`--tone-surface`（淡底）和 `--tone-ink`（可读文字色）三个变量。
 
-先按 [阅读布局](reading-layouts.md) 选读法，再按每节的信息关系选组件；同一篇文章可以混用指标区、流程图、对比表和行动清单，见[文章解读](reading-layouts.md#文章解读)。页眉标题直接显示文字，主题、复制和窄屏目录由底板提供。默认字号下，桌面和手机的主题切换器可见外框均为 94 × 34px，图标 16px、中心间距 30px、选中底色 28 × 28px。触屏和窄屏保留 44 × 44px 按钮框，两端利用页眉留白。验收时点图标中心和底色两侧，确认不会误选相邻主题。普通报告保留桌面右侧目录，页眉标题和主题切换器与正文列左右对齐。右侧放不下目录时，页眉出现「目录」按钮，打开底板自带的章节菜单，标出当前章节，支持上下键、Home、End 和 Escape，选中或点外部后关闭。
+先按 [阅读布局](reading-layouts.md) 选版式，再按每节的信息关系选组件；同一篇文章可以混用指标区、流程图、对比表和行动清单，见[文章解读](reading-layouts.md#文章解读)。页眉标题直接显示文字，主题、复制和窄屏目录由底板提供。默认字号下，桌面和手机的主题切换器可见外框均为 94 × 34px，图标 16px、中心间距 30px、选中底色 28 × 28px。触屏和窄屏保留 44 × 44px 按钮框，两端利用页眉留白。验收时点图标中心和底色两侧，确认不会误选相邻主题。普通报告保留桌面右侧目录，页眉标题和主题切换器与正文列左右对齐。右侧放不下目录时，页眉出现「目录」按钮，打开底板自带的章节菜单，标出当前章节，支持上下键、Home、End 和 Escape，选中或点外部后关闭。
 
 ## 首屏与文字
 
@@ -32,8 +32,12 @@
 | `.ev-grid` | 并排结论卡 + 可信度标签，`data-cols="2|3"` | 见 `patterns.md` 第 3 条 |
 | `.ev-legend` / `details.ev-more` | 卡片组下的标签说明行 / 收起的证据块 | 同上 |
 | `.smh-grid` | 两列卡片，720px 以下单列 | `<div class="smh-grid"><article class="card">…</article>…</div>` |
-| `.smh-board` > `.lane` | 状态看板：每列一种状态，列底色取 `data-tone`，列内放小卡；默认 4 列，可用 `--lanes` 调整，900px 两列、520px 单列。workbench 按可用宽度分列，详见下文。打印均为两列 | `<div class="smh-board"><div class="lane" data-tone="cactus"><h3><span class="badge" data-tone="cactus">已修复</span></h3><article class="card" data-size="sm"><h4>项名</h4><p class="smh-k"><code>id</code> · 次数</p><p>一句状态</p></article></div></div>` |
-| `.item-group` > `.item` | 时间线/列表行：`figure`（时间）+ `section`（标题、说明）+ `aside`（徽章） | `<div class="item-group"><div class="item"><figure><time>11-09</time></figure><section><h4>事项</h4><p>…</p></section><aside><span class="badge">完成</span></aside></div></div>` |
+| `.smh-board` > `.lane` | 状态看板：每列一种状态，列底色取 `data-tone`，列内放小卡；默认 4 列，可用 `--lanes` 调整，900px 两列、520px 单列。工作台版式按可用宽度分列，详见下文。打印均为两列 | `<div class="smh-board"><div class="lane" data-tone="cactus"><h3><span class="badge" data-tone="cactus">已修复</span></h3><article class="card" data-size="sm"><h4>项名</h4><p class="smh-k"><code>id</code> · 次数</p><p>一句状态</p></article></div></div>` |
+| `.comparison-grid` | 并排比较 2–3 个方案，各占等宽一列，手机单列；`.recommendation` 通栏写建议，放在最后 | `<div class="comparison-grid"><article class="card">方案 A</article><article class="card">方案 B</article><p class="recommendation"><strong>建议 A。</strong>理由</p></div>` |
+| `.milestone-spine` | 有先后的阶段或步骤，自动编号 | `<ol class="milestone-spine"><li><strong>试点</strong><p>范围和放行条件</p></li><li><strong>推广</strong><p>…</p></li></ol>` |
+| `.flow-path` | 从上到下的流程，编号自动连续，桌面和手机共用一份 HTML。`.flow-together` 放几项都要满足的独立条件，宽处并排、窄处叠放；`.flow-gate` 标出决定性的一步，一张图最多一处。放进 `.fig-box` | `<ol class="flow-path"><li><strong>提交前验证</strong><p>说明</p></li><li class="flow-together"><p>三项都要满足</p><ol><li><strong>查缺陷</strong><p>…</p></li><li>…</li></ol></li><li class="flow-gate"><strong>人工审批</strong><p>…</p></li></ol>` |
+| `.incident-timeline` | 故障经过，一行一个时刻，红点连线。普通日程用 `.item-group` | `<ol class="incident-timeline"><li><strong>11:30</strong> 开始报错</li><li><strong>12:10</strong> 恢复</li></ol>` |
+| `.item-group` > `.item` | 日程/列表行：`figure`（时间）+ `section`（标题、说明）+ `aside`（徽章） | `<div class="item-group"><div class="item"><figure><time>11-09</time></figure><section><h4>事项</h4><p>…</p></section><aside><span class="badge">完成</span></aside></div></div>` |
 | `.alert` | 状态条/提示框：svg 图标 + `h4` + `section`；`data-variant="destructive"` 红色 | `<div class="alert"><svg…/><h4>当前状态</h4><section><p>…</p></section></div>` |
 | `.with-rail` + `.method-rail` | 主栏 + sticky 口径侧栏（样本、定义、来源） | `<div class="with-rail"><div>主栏</div><aside class="method-rail">口径</aside></div>` |
 | `details` / `.accordion` | 默认收起的细节；多个连排包 `.accordion` | `<details><summary>证据明细</summary><p>…</p></details>` |
@@ -46,9 +50,9 @@
 | `.breadcrumb` / `.avatar` | 当前位置 / 人名缩写 | `<nav class="breadcrumb" aria-label="位置"><ol><li><a href="#a">上级</a></li><li aria-current="page">当前</li></ol></nav>`、`<span class="avatar">QA</span>` |
 | `pre > code` | 代码换行和复制，两个图标按钮位于代码上方，悬停显示名称 | `<pre data-wrap="on"><code>…</code></pre>`。并排草稿与源码见[阅读布局](reading-layouts.md)。 |
 
-多列工作台用 `<body data-recipe="workbench">`，版心最大 100rem。屏幕上 `.smh-board` 按每列至少 12rem 自动换行，极窄时单列。此时 `--lanes` 和 900px、520px 两个断点不生效。打印时固定两列。例如 `<div class="smh-board"><section class="lane">待处理</section><section class="lane">已完成</section></div>`。拖动、键盘操作和保存由业务页面处理。
+工作台版式用 `<body data-recipe="workbench">`，版心最大 100rem。屏幕上 `.smh-board` 按每列至少 12rem 自动换行，极窄时单列。此时 `--lanes` 和 900px、520px 两个断点不生效。打印时固定两列。例如 `<div class="smh-board"><section class="lane">待处理</section><section class="lane">已完成</section></div>`。拖动、键盘操作和保存由业务页面处理。
 
-`.board` / `.lane` 原本只在 `body[data-recipe="triage-board"]` 下有布局（横向滚动、顶部色线），`.smh-board` 是不依赖配方的版本。配方前缀的类（`.comparison-grid`、`.milestone-spine`、`.incident-timeline`、`.request-path` 等）只在对应 `data-recipe` 下生效，换配方前先确认。
+本清单里的组件在任何版式里都能用。`data-recipe` 只剩 `workbench` 一个值，旧报告里的其他值（如 `incident-report`、`triage-board`）在当前底板里没有样式。用 `scripts/rebuild_article.py` 重建旧报告时，`incident-report` 自动改成解释版式，`data-reading="verify"` 改成 `compare`。
 
 ## 长折叠块
 

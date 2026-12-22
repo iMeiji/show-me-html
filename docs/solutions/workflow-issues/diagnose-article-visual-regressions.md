@@ -35,6 +35,8 @@ tags: [article-explainer, visual-regression, skeleton, reading-layout, incident-
 
 正文宽度相同也可能有不同的标题层级。以本次的两种布局为例，`incident-report` 和 `explain` 都用 `48rem` 版心，但 `data-reading` 会命中首节标题和二级标题的无衬线样式。以下行号按记录时的本地提交 `3fde5f3` 核对，见[配方宽度](../../../assets/skeleton.html#L2248-L2256)、[阅读布局和二级标题](../../../assets/skeleton.html#L2931-L2934)及[首节标题](../../../assets/skeleton.html#L3093-L3097)。只换字体也补不回正文里没写的指标区。
 
+2026-12-23 起，`incident-report` 已并入 `explain`，底板里不再有前者的样式。上面的差异只用来说明排查方法。
+
 ## 适用范围
 
 这组对照能定位两份 HTML 的差异。若要追问模型的影响，还需固定原文版本、Skill 版本、请求和会话上下文，分开记录首次输出和人工调整稿，再跨模型重复生成。本次没有做这样的实验，无法判断模型的贡献。
