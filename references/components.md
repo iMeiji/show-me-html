@@ -2,7 +2,7 @@
 
 `assets/skeleton.html` 已经带的类。写页面自己的 `<style>` 之前先在这里找；能拼出来就不另起类名。颜色一律走 `data-tone`（clay / fig / sky / cactus / olive / heather / kraft / manilla），它给元素提供 `--tone`、`--tone-surface`（淡底）和 `--tone-ink`（可读文字色）三个变量。
 
-先按 [阅读布局](reading-layouts.md) 选读法，再按每节的信息关系选组件；同一篇文章可以混用指标区、流程图、对比表和行动清单，见[文章解读](reading-layouts.md#文章解读)。页眉标题直接显示文字，主题、复制和窄屏目录由底板提供。默认字号下，桌面和手机的主题切换器可见外框均为 94 × 34px，图标 16px、中心间距 30px、选中底色 28 × 28px。触屏和窄屏保留 44 × 44px 按钮框，两端利用页眉留白。验收时点图标中心和底色两侧，确认不会误选相邻主题。普通报告保留桌面右侧目录。
+先按 [阅读布局](reading-layouts.md) 选读法，再按每节的信息关系选组件；同一篇文章可以混用指标区、流程图、对比表和行动清单，见[文章解读](reading-layouts.md#文章解读)。页眉标题直接显示文字，主题、复制和窄屏目录由底板提供。默认字号下，桌面和手机的主题切换器可见外框均为 94 × 34px，图标 16px、中心间距 30px、选中底色 28 × 28px。触屏和窄屏保留 44 × 44px 按钮框，两端利用页眉留白。验收时点图标中心和底色两侧，确认不会误选相邻主题。普通报告保留桌面右侧目录，页眉标题和主题切换器与正文列左右对齐。右侧放不下目录时，页眉出现「目录」按钮，打开底板自带的章节菜单，标出当前章节，支持上下键、Home、End 和 Escape，选中或点外部后关闭。
 
 ## 首屏与文字
 
@@ -12,7 +12,7 @@
 | `.lede` | h1 下的导语段 | `<p class="lede">影响、状态、下一步</p>` |
 | `.metric-band` + `.stat-num` | 首屏 2–4 个关键数字 | `<div class="metric-band"><div><p>指标</p><p class="stat-num">2.4<small>%</small></p><p>说明</p></div></div>` |
 | `.src` | 表格、图、数字组下面的来源行 | `<p class="src">来源：…；范围：…；查询于 …</p>` |
-| `.hl` | 结论型 h1、h2 里唯一的答案词反色高亮；问题式和中性标题不用 | `<h2>主因是<span class="hl">缓存</span></h2>` |
+| `.hl` | 结论型 h1、h2 里唯一的答案词反色高亮；问题式和中性标题不用。折行时不遮上一行，打印保留底色 | `<h2>主因是<span class="hl">缓存</span></h2>` |
 | `.smh-k` | 卡片顶部的 mono 编号/类别行，带 `--tone-ink` 时随列着色 | `<p class="smh-k">01 · 类别</p>` |
 
 ## 卡片与分组
@@ -40,7 +40,11 @@
 | `details[data-long-details]` | 长明细：吸顶标题、表尾收起并返回标题 | 见下方「长折叠块」 |
 | `.tabs` | 同一问题的不同视图，支持左右键、Home 和 End | 在 `[role=tablist]` 中用 `button[role=tab]`，将每个按钮的 `aria-controls` 指向对应 `[role=tabpanel]` 的 id。用 `aria-selected="true"` 标明默认页。面板在原稿中全部可见，打印与 Markdown 保留全部内容。 |
 | `.dropdown-menu` | 由按钮打开的操作菜单，支持上下键和 Escape | 用 `<button popovertarget="actions">` 打开 `<div id="actions" popover role="menu">`。每项用 `button[role=menuitem]`，由页面绑定具体动作。 |
-| `pre > code` | 代码换行和复制，按钮位于代码上方 | `<pre data-wrap="on"><code>…</code></pre>`。并排草稿与源码见[阅读布局](reading-layouts.md)。 |
+| `.popover` | 由按钮打开的说明，点外部或按 Escape 关闭 | `<div class="popover"><button class="btn" popovertarget="tip">说明</button><div id="tip" popover data-popover><p>…</p></div></div>` |
+| `dialog.dialog` / `dialog.alert-dialog` | 需要读者先处理的确认或表单，由页面脚本调用 `showModal()` | `<dialog class="dialog"><header><h3>标题</h3></header><section><p>…</p></section><footer><form method="dialog"><button class="btn" data-variant="outline">取消</button><button class="btn">确定</button></form></footer></dialog>` |
+| `.empty` / `.skeleton` | 没有数据时的空状态 / 加载中的占位条 | `<div class="empty"><p>没有记录</p></div>`、`<div class="skeleton"></div>` |
+| `.breadcrumb` / `.avatar` | 当前位置 / 人名缩写 | `<nav class="breadcrumb" aria-label="位置"><ol><li><a href="#a">上级</a></li><li aria-current="page">当前</li></ol></nav>`、`<span class="avatar">QA</span>` |
+| `pre > code` | 代码换行和复制，两个图标按钮位于代码上方，悬停显示名称 | `<pre data-wrap="on"><code>…</code></pre>`。并排草稿与源码见[阅读布局](reading-layouts.md)。 |
 
 多列工作台用 `<body data-recipe="workbench">`，版心最大 100rem。屏幕上 `.smh-board` 按每列至少 12rem 自动换行，极窄时单列。此时 `--lanes` 和 900px、520px 两个断点不生效。打印时固定两列。例如 `<div class="smh-board"><section class="lane">待处理</section><section class="lane">已完成</section></div>`。拖动、键盘操作和保存由业务页面处理。
 
@@ -74,7 +78,10 @@
 | `.badge` | 状态标签；`data-tone`、`data-variant="secondary|outline|destructive"` | `<span class="badge" data-tone="sky">处理中</span>` |
 | `.btn` | 按钮；`data-variant="secondary|outline|ghost|link|destructive"`，`data-size="sm|lg|icon|icon-sm"` | `<button class="btn" data-variant="outline">导出</button>` |
 | `.field` | 复选/表单行，改进清单用。`label` 里第一个子元素是复选框时，自动画成圆角勾选框，和第一行文字对齐，折行悬挂缩进，勾选后文字变灰；`role="switch"` 的开关不受影响 | `<div class="field"><label><input type="checkbox" /> 标准 —— 负责人</label></div>` |
-| `.input` / `.label` / `.input-group` | 输入框与标签 | `<label class="label">名称<input class="input" /></label>` |
+| `.button-group` | 相邻的互斥选项，选中项写 `aria-pressed="true"` | `<div class="button-group" role="group" aria-label="范围"><button class="btn" data-variant="outline" aria-pressed="true">日</button><button class="btn" data-variant="outline">周</button></div>` |
+| `.input` / `.label` / `.input-group` | 输入框与标签；`aria-invalid="true"` 标出错误 | `<label class="label">名称<input class="input" /></label>` |
+| `.select` | 下拉选择。支持的浏览器里箭头和选项列表用底板样式，其余保留系统外观 | `<select class="select"><option>总馆</option></select>` |
+| `.fieldset` / `input[role="switch"]` / `input[type="range"]` | 一组选项 / 开关 / 滑块 | `<fieldset class="fieldset"><legend>组名</legend><div class="field"><label><input type="checkbox" role="switch" /> 自动续借</label></div></fieldset>` |
 | `.kbd` | 键位 | `<kbd class="kbd">⌘K</kbd>` |
 
 ## 表格
@@ -105,7 +112,7 @@
 </div>
 ```
 
-表格里的长标识符只在 `<wbr>` 处断行：在 `_`、`/` 后插 `<wbr>`。
+表格里的长标识符只在 `<wbr>` 处断行：在 `_`、`/` 后插 `<wbr>`。日期、提交号、数字等 16 个字符以内且不含空格和汉字的值，由底板标上 `data-short`，屏幕和打印都不从中间折断。列太多、A4 放不下时，打印改为允许折行，避免裁掉最右列。
 
 ### 共同刻度小图
 
@@ -117,7 +124,7 @@
 
 ### 趋势、参考线和异常
 
-等间隔的时间序列用 `data-compare-view="trend"`。一行一个时期，按时间从早到晚写，第一列为时期，后面每列为一个系列。格内写非负数或百分数，单位统一。趋势线按实际数值绘制，图例显示末期的精确值。需要强调的系列在列头加 `data-compare-focus`，默认突出首个系列。「原始数据表」可切换到精确数据。从页首直接打印图表视图会得到趋势及全表，Markdown 包含每个原数。
+等间隔的时间序列用 `data-compare-view="trend"`。一行一个时期，按时间从早到晚写，第一列为时期，后面每列为一个系列。格内写非负数或百分数，单位统一。趋势线按实际数值绘制，图例显示末期的精确值。横轴保留首尾两期，中间按可用宽度等间隔标注，每个标签对准自己的数据点。需要强调的系列在列头加 `data-compare-focus`，默认突出首个系列。「原始数据表」可切换到精确数据。从页首直接打印图表视图会得到趋势及全表，Markdown 包含每个原数。
 
 ```html
 <table class="table" data-compare-max="7" data-compare-view="trend">

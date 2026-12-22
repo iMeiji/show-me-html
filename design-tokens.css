@@ -130,9 +130,8 @@
 
   /* Chart treatment */
   --chart-radius: 0px;
-  --chart-gap: 32px;
   --chart-pad: 16px;
-  --chart-meta-size: 10.667px;
+  --chart-meta-size: 12px;
   --chart-meta-leading: 1.5;
   --chart-meta-track: 0.03em;
   --chart-guide: var(--color-border);

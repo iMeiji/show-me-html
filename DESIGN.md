@@ -395,7 +395,7 @@ components:
 This file records the Anthropic site analysis. `assets/skeleton.html` follows it for spacing, radius, hairlines, controls and body type, with two deliberate exceptions:
 
 - **Paper and ink.** The skeleton keeps its own greyer paper: light `#f0efeb` paper with `#1c1c1a` ink, dark `#1c1c1a` paper with `#f0efeb` ink. Cards, borders and inputs are derived from these two values, not from the `{colors.canvas}` and oat swatches below.
-- **Headings.** Page h1 and h2 stay in the serif at regular weight; h3 and smaller labels use the sans. The sans-bold heading scale below describes Anthropic's site, not this skeleton.
+- **Headings.** Page h1 and h2 use the serif at regular weight in every reading layout and recipe; h3 and smaller labels use the sans. `body.editorial` sets its h1–h3 in the serif at medium weight, and the optional developer article keeps its own title styles. The sans-bold heading scale below describes Anthropic's site, not this skeleton.
 
 `design-tokens.css` is the raw export of this analysis and is not loaded by the skeleton.
 

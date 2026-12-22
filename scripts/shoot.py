@@ -246,7 +246,7 @@ OVERFLOW_JS = r"""
       hits.push({kind: ox === 'visible' ? 'spill' : 'clipped', sel: sel(el), el,
                  detail: `content ${el.scrollWidth}px in ${el.clientWidth}px box (overflow-x: ${ox})`});
     }
-    if (r.right > vw + 1 && !el.closest('.table-container, .fig-scroll, pre') && getComputedStyle(el.parentElement).overflowX === 'visible') {
+    if (r.right > vw + 1 && !el.closest('.table-container, .fig-scroll, .board, pre') && getComputedStyle(el.parentElement).overflowX === 'visible') {
       hits.push({kind: 'offpage', sel: sel(el), el, detail: `right edge ${Math.round(r.right)}px > viewport ${vw}px`});
     }
     if (el.localName === 'svg' && el.viewBox && el.viewBox.baseVal && el.viewBox.baseVal.width) {

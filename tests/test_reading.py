@@ -204,7 +204,7 @@ class ReadingTest(unittest.TestCase):
                 ev(f'document.querySelector("{selector}").click()')
                 self.assertEqual(ev("""(()=>{const a=document.querySelector('dialog[open] textarea');
                     return a.value.slice(a.selectionStart,a.selectionEnd)})()"""), expected)
-                self.assertNotIn('已复制', ev('bar.textContent'))
+                self.assertEqual(ev("Array.from(bar.children, b=>b.ariaLabel)"), ['自动换行', '复制代码'])
                 self.assertEqual(ev("document.querySelector('[data-copy-md]').ariaLabel"), '复制为 Markdown')
                 ev("document.querySelector('dialog[open] button').click()")
             self.assertNotIn('换行', ev('showMeMarkdown()'))
@@ -263,7 +263,7 @@ class ReadingTest(unittest.TestCase):
             ev("const title=document.querySelector('.chrome-title');title.textContent='长报告标题'.repeat(30)")
             self.assertTrue(ev("document.body.matches('.toc-side.toc-compact')"))
             self.assertLess(ev("title.getBoundingClientRect().right"),
-                            ev("document.querySelector('.chrome-actions button').getBoundingClientRect().left"))
+                            ev("document.querySelector('[data-copy-md]').getBoundingClientRect().left"))
         finally:
             self.cdp.call('Emulation.setTouchEmulationEnabled', enabled=False)
 
@@ -382,7 +382,7 @@ class ReadingTest(unittest.TestCase):
         for theme in ('light', 'dark'):
             SHOT['render'](self.cdp, page.as_uri(), theme, 1440, False, 1)
             for tone, ratio in self.cdp.eval(contrast):
-                self.assertGreaterEqual(ratio, 3, f'{theme} {tone} stack label contrast {ratio}')
+                self.assertGreaterEqual(ratio, 4.5, f'{theme} {tone} stack label contrast {ratio}')
 
     def panel_page(self, fragment):
         page = self.page.with_name('shared-scale.html')
@@ -522,7 +522,7 @@ class ReadingTest(unittest.TestCase):
                     const r=e.getBoundingClientRect();return [r.top,r.bottom]}))""")
                 for a, b in zip(left, right):
                     self.assertAlmostEqual(a, b, delta=1)
-            self.assertEqual(ev("Array.from(document.querySelectorAll('.reading-sample .code-tools button'), b=>b.textContent)"), ['复制'])
+            self.assertEqual(ev("Array.from(document.querySelectorAll('.reading-sample .code-tools button'), b=>b.ariaLabel)"), ['复制代码'])
             self.assertNotEqual(ev("getComputedStyle(document.querySelector('.reading-sample mark')).backgroundColor"), 'rgba(0, 0, 0, 0)')
             self.assertEqual(ev("document.querySelector('.smh-excerpt').textContent"), expected)
             self.assertIn(expected, ev('showMeMarkdown()'))
@@ -600,7 +600,7 @@ class ReadingTest(unittest.TestCase):
             self.assertLessEqual(ev('document.documentElement.scrollWidth'), width)
             self.assertEqual(ev("document.querySelector('.toc-jump').offsetWidth>0"), width < 600)
             if width < 600:
-                ev("(()=>{const s=document.querySelector('.toc-jump select');s.focus();s.selectedIndex=1;s.dispatchEvent(new Event('change'))})()")
+                ev("document.querySelector('.toc-jump').click(); document.querySelector('.toc-menu a').click()")
                 self.assertEqual(ev('document.activeElement.id'), '记录')
                 self.assertEqual(ev('decodeURIComponent(location.hash)'), '#记录')
             else:

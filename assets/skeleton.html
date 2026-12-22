@@ -284,6 +284,8 @@ textarea:disabled {
   opacity: 0.5;
 }
 .field > label:has(> :disabled) { cursor: not-allowed !important; }
+.field > label:has(> input:disabled) { opacity: .5; }
+.field > label > input:disabled { opacity: 1; }
 
 .lucide {
   width: 1em;
@@ -446,7 +448,7 @@ textarea:disabled {
 /* 首尾元素的浏览器默认外边距不再叠在内边距上：卡的内边距就是全部留白。
    直接子元素也吃这条 —— 裸 <p> 的卡靠它拿到干净的上下边距。 */
 .card > :first-child,
-.card > header > :is(h2, h3, p),
+.card > header > :is(h2, h3, h4, p),
 .card > :is(section, footer) > :first-child {
   margin-block-start: 0;
 }
@@ -472,7 +474,8 @@ textarea:disabled {
 .ev-grid[data-cols="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 @media (min-width: 60rem) { .ev-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .ev-grid > .card { display: flex; flex-direction: column; }
-.ev-grid > .card > header h3 { font-size: 1rem; line-height: 1.45; margin: 0; }
+.card > header > h4 { margin-block-end: 0; }
+.ev-grid > .card > header :is(h3, h4) { font-size: 1rem; line-height: 1.45; margin: 0; }
 .ev-grid > .card > header .badge { flex: none; white-space: nowrap; margin-top: .05rem; }
 .ev-grid > .card > section { margin-block-end: 0; }
 .ev-grid > .card > section p { margin: 0; line-height: 1.65; }
@@ -624,6 +627,15 @@ textarea:disabled {
    badge 不断行；放不下时整表横向滚动，正文格照常折行。 */
 .table .badge {
   white-space: nowrap;
+}
+/* 日期、编号和数字等短值由脚本标上 data-short，不在连字符或小数点处折行。列宽固定的对比表仍允许折行，免得压到邻列。 */
+.table tbody [data-short] {
+  white-space: nowrap;
+}
+.table[data-shared-scale] [data-short],
+.reading-grid[data-align="tables"] .table-numeric [data-short] {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .table tbody tr:last-child > * {
   border-block-end: 0;
@@ -870,6 +882,9 @@ dialog {
 .manual-copy textarea { display: block; height: min(45vh, 20rem); margin-block: .75rem; }
 .manual-copy .btn { display: flex; margin-inline-start: auto; }
 @media print { .manual-copy { display: none; } }
+/* 对话框写在章节里时会吃到正文的块间距，这里恢复居中。 */
+dialog:modal { margin: auto; }
+dialog > footer > form { display: contents; }
 dialog::backdrop {
   background: rgb(20 20 19 / 0.48);
   backdrop-filter: blur(2px);
@@ -895,6 +910,7 @@ dialog > footer {
   min-width: 0;
 }
 .fieldset {
+  margin-inline: 0; /* 浏览器默认左右各 2px，会和正文错开 */
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: 1rem;
@@ -1251,17 +1267,26 @@ body.toc-compact {
     column-gap: 0;
   }
   body.toc-side .chrome-title,
+  body.toc-side .chrome-actions,
   body.toc-side main {
     grid-column: 2;
   }
-  body.toc-side .chrome-actions,
+  /* 标题与操作区同在正文列，左右缘和正文对齐。标题让出操作区的宽度，过长时省略。 */
+  body.toc-side .chrome-title {
+    grid-row: 1;
+    margin-inline-end: 12rem;
+  }
+  body.toc-side .chrome-actions {
+    grid-row: 1;
+    justify-self: end;
+  }
+  body.toc-side .theme-switch {
+    margin-inline-end: 0;
+  }
   body.toc-side .toc {
     grid-column: 3;
     padding-inline-start: var(--toc-gap);
     width: calc(var(--toc-w) + var(--toc-gap));
-  }
-  body.toc-side .chrome-actions {
-    margin-inline-start: 0;
   }
 }
 main > section {
@@ -1403,11 +1428,14 @@ main > section > h3 + * {
 /* 行内反色高亮：墨底纸字，换行处每段各自闭合。给标题里的答案词、论点里的关键词；
          它和暗卡一样花的是强调预算，一个标题里只圈一处。 */
 .hl {
-  background: var(--color-primary);
   color: var(--color-primary-foreground);
-/* 行内背景取字体的上下伸展区，Source Serif 4 下伸长、汉字方块偏上：
-     只垫上边不垫下边，汉字才在底色里居中（中英数字混排实测 0.16em）。 */
-  padding: 0.16em 0.35em 0;
+/* 行内背景默认铺满字体的上下伸展区，Source Serif 4 有 1.37em，折行时会盖住上一行。
+     用定高渐变代替：各字体伸展区的中线都在基线上方约 0.35em，居中铺 1.16em 正好包住汉字和下伸字母。 */
+  background: linear-gradient(var(--color-primary), var(--color-primary)) 50% 50% / 100% 1.16em no-repeat;
+  padding-inline: 0.35em;
+/* 浏览器打印默认去掉背景，不保留底色时答案词只剩浅色字。 */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -1576,18 +1604,31 @@ pre > .code-tools {
   padding-block-end: .5rem;
   border-block-end: 1px solid var(--color-border);
 }
-.code-tools .btn {
-  min-height: 1.875rem;
-  padding: .2rem .5rem;
-  font-size: .8125rem;
-  border-radius: .375rem;
+/* 图标按钮，和页眉同款：可见底色固定 28px，触屏只放大点击区。 */
+.code-tools .btn[data-variant] {
+  position: relative;
+  isolation: isolate;
+  border: 0;
   background: transparent;
   color: var(--color-muted-foreground);
 }
-.code-tools .btn:last-child { min-width: 4.5em; }
-.code-tools .btn[aria-pressed="true"], .code-tools .btn:hover {
-  background: var(--ink-8);
-  color: var(--ink);
+.code-tools .btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: .375rem;
+}
+.code-tools .lucide { width: 1rem; height: 1rem; }
+.code-tools .btn[aria-pressed="true"] { color: var(--ink); }
+.code-tools .btn[aria-pressed="true"]::before { background: var(--ink-14); }
+/* 触屏点过后 :hover 会一直留着，只给真正能悬停的设备。 */
+@media (hover: hover) {
+  .code-tools .btn:hover { color: var(--ink); }
+  .code-tools .btn:not([aria-pressed="true"]):hover::before { background: var(--ink-8); }
 }
 @media print {
   .code-tools {
@@ -1637,7 +1678,7 @@ math {
 }
 math[display="block"],
 math.tml-display {
-  display: block;
+  display: block math; /* 只写 block 会关掉公式排版，分数线横跨整行 */
   margin-block: 1.25rem;
   padding-block: 0.25rem;
   overflow-x: auto;
@@ -1668,8 +1709,18 @@ figure {
   padding: clamp(.75rem, 2vw, 1.125rem);
   margin-block: 1.25rem;
 }
+/* 图和看板跟正文块同一套节奏：离标题 20（h3 下 16，由标题自身的下边距撑开），离来源行 12。 */
+main > section > :is(.fig-box, .smh-board) {
+  margin-block: 1.25rem 0;
+}
+main > section > h3 + :is(.fig-box, .smh-board) {
+  margin-block-start: .75rem;
+}
 .fig-box > * + * {
   margin-top: 0.5rem;
+}
+.fig-box > :last-child {
+  margin-block-end: 0;
 }
 .fig-head {
   display: flex;
@@ -1985,6 +2036,8 @@ code,
   flex: none;
 }
 .chrome-actions .lucide { width: 1rem; height: 1rem; }
+/* 页眉始终可见。抵消 html 的 scroll-padding-top，否则焦点落到页眉按钮时浏览器会把正文往回滚一截。 */
+.page-chrome :is(a, button, summary) { scroll-margin-block-start: -5rem; }
 .chrome-actions > .btn[data-copy-md]:not(:hover) {
   border-color: transparent;
   background: transparent;
@@ -2296,6 +2349,10 @@ body[data-recipe] main > section:first-child > .lede {
   color: var(--color-muted-foreground);
   font-size: clamp(1rem, 2vw, 1.25rem);
 }
+/* 带高亮的标题不能用 0.98 行高，否则色块压到上一行的下伸字母 */
+body[data-recipe] main > section:first-child > h1:has(.hl) {
+  line-height: 1.2;
+}
 /* ── 中文标题不用负字距 ─────────────────────────────────────────
          上面的 -0.01em / -0.035em 与 0.98 行高是给 Source Serif 4 的拉丁字形收紧的。
          汉字是满铺 em 框的方块：负字距只会挤字，0.98 行高让多行标题上下相贴。
@@ -2310,6 +2367,11 @@ body[data-recipe] main > section:first-child > .lede {
   line-height: 1.2;
 }
 
+/* 分栏里的第一段和栏顶齐平，左右两栏的首行才对得上 */
+:is(.with-rail, .execution-layout, .prototype-layout, .workbench-layout, .plan-layout, .diagram-layout, .model-layout, .config-workspace, .tuner-workspace, .request-path) > * > :first-child,
+:is(.workbench, .model-lab, .change-rail, .node-detail, .specimen) > :first-child {
+  margin-block-start: 0;
+}
 .recipe-matrix {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -2342,8 +2404,12 @@ body[data-recipe] main > section:first-child > .lede {
   align-items: stretch;
   gap: 1rem;
 }
-[data-recipe="approach-compare"] .recommendation {
-  grid-column: 1 / -1;
+/* 通栏的建议会撑住 auto-fit 的空列，两个方案只占半宽。改用弹性行，方案平分整行。 */
+[data-recipe="approach-compare"] .comparison-grid { display: flex; flex-wrap: wrap; }
+[data-recipe="approach-compare"] .comparison-grid > * { flex: 1 1 14rem; min-width: 0; }
+[data-recipe="approach-compare"] .comparison-grid > .recommendation {
+  flex-basis: 100%;
+  margin-block: 0;
   border-inline-start: 3px solid var(--color-primary);
   padding-inline-start: 1rem;
 }
@@ -2384,9 +2450,11 @@ body[data-recipe] main > section:first-child > .lede {
 [data-recipe="pr-writeup"] .file-tour > * {
   grid-column: 2;
 }
+[data-recipe="pr-writeup"] .file-tour > [data-step] { position: relative; }
 [data-recipe="pr-writeup"] .file-tour > [data-step]::before {
   content: attr(data-step);
-  grid-column: 1;
+  position: absolute;
+  inset-inline-start: -4rem; /* 编号列 3rem 加列距 1rem */
   font-family: var(--font-mono);
   color: var(--color-muted-foreground);
 }
@@ -2535,6 +2603,7 @@ body[data-recipe] main > section:first-child > .lede {
   counter-reset: milestone;
   display: grid;
   gap: 0;
+  margin-inline-start: .6rem; /* 编号骑在竖线上，让它不伸出正文左缘 */
 }
 [data-recipe="implementation-plan"] .milestone-spine > * {
   counter-increment: milestone;
@@ -2762,6 +2831,7 @@ body[data-recipe="share-card"] {
 [data-recipe="feature-explainer"] .request-path > * {
   counter-increment: request-step;
   display: grid;
+  align-items: baseline;
   grid-template-columns: 2rem minmax(0, 1fr);
   gap: 0.75rem;
 }
@@ -2820,6 +2890,14 @@ body[data-recipe="share-card"] {
   padding-block-start: 0.75rem;
   scroll-snap-align: start;
 }
+/* 有底色的列要留内边距，卡片之间留缝，和 .smh-board 一致 */
+[data-recipe="triage-board"] .lane[data-tone] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+[data-recipe="triage-board"] .lane[data-tone] > h3 { margin: 0; font-size: .9rem; }
 
 [data-recipe="config-editor"] .config-workspace,
 .recipe-matrix > [data-recipe="config-editor"] .recipe-stage {
@@ -2843,7 +2921,6 @@ body[data-recipe="share-card"] {
 .recipe-matrix > [data-recipe="text-tuner"] .recipe-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
   gap: 1px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -2943,7 +3020,7 @@ body:has(#doc[data-reading="verify"]) { --page: 62rem; }
 body:has(#doc[data-reading="explain"]) { --page: 48rem; }
 body:has(#doc[data-reading="lookup"]) { --page: 68rem; }
 body:has(#doc[data-reading="compare"]) { --page: 62rem; }
-#doc[data-reading] h2 { font: 600 1.35rem/1.35 var(--font-sans); letter-spacing: -.015em; margin-block-end: .95rem; }
+#doc[data-reading] h2 { font: 400 1.5rem/1.35 var(--font-serif); margin-block-end: .95rem; }
 /* Editorial tables across all reading modes: flush with text, hairline rules, readable row headers. */
 #doc[data-reading] .table-container { border: 0; border-radius: 0; background: transparent; }
 #doc[data-reading] .table caption {
@@ -2964,7 +3041,7 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 .reading-grid > section > p { margin-block: 0; }
 .reading-grid > section > p + p { margin-block-start: .75rem; }
 .reading-grid > section > :is(.src, footer):last-child { margin-block-start: auto; padding-block-start: .85rem; }
-.reading-grid h2 { font: 600 1.25rem/1.35 var(--font-sans); margin-block-end: .65rem; }
+.reading-grid h2 { font: 400 1.5rem/1.35 var(--font-serif); margin-block-end: .65rem; }
 /* Each section supplies a heading, optional finding, table and source, in reading order. */
 .reading-grid[data-align="tables"] { row-gap: .8rem; }
 .reading-grid[data-align="tables"] > section {
@@ -3098,7 +3175,8 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 .smh-trend-reference { stroke: var(--color-foreground); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .smh-trend-y, .smh-trend-x { color: var(--color-muted-foreground); font: .74rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
 .smh-trend-y { display: flex; flex-direction: column; justify-content: space-between; text-align: end; margin-block: -.5rem; }
-.smh-trend-x { grid-column: 2; display: flex; justify-content: space-between; gap: .5rem; padding-block-start: .4rem; }
+.smh-trend-x { grid-column: 2; position: relative; display: flex; justify-content: space-between; gap: .5rem; padding-block-start: .4rem; }
+.smh-trend-x [data-mid] { position: absolute; inset-inline-start: calc(var(--at) * 100%); translate: -50%; white-space: nowrap; }
 @media print {
   .smh-panel-frame { height: auto !important; }
   .smh-panel-frame > table, .smh-panel-plot { opacity: 1 !important; }
@@ -3110,8 +3188,8 @@ body:has(#doc[data-reading="compare"]) { --page: 62rem; }
 @media print { .reading-grid { display: block; } .reading-grid > section + section { margin-block-start: 1.5rem; } }
 body:not([data-recipe], .editorial) #doc:not([data-reading]) > section:first-child > h1,
 #doc[data-reading] > section:first-child > h1 {
-  max-inline-size: 27ch; font: 650 clamp(2rem, 4vw, 3.3rem)/1.17 var(--font-sans);
-  letter-spacing: -.025em; overflow-wrap: anywhere;
+  max-inline-size: 17em; font: 400 clamp(2rem, 4vw, 3.3rem)/1.25 var(--font-serif);
+  overflow-wrap: anywhere;
 }
 body:not([data-recipe]) #doc > section:first-child > .lede {
   max-inline-size: 38em; margin-block-start: .9rem; color: var(--ink-70);
@@ -3121,7 +3199,8 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 #doc[data-reading="lookup"] > section + section { margin-block-start: 1.8rem; }
 .reading-pair { display: grid; grid-template-columns: minmax(13rem,.72fr) minmax(0,1.4fr); gap: 1.5rem; align-items: start; }
 .reading-pair > * { min-width: 0; margin-block-start: 0; }
-.reading-pair h2 { font: 600 1.25rem/1.35 var(--font-sans); margin-block: 0 .5rem; }
+.reading-pair > div > :first-child { margin-block-start: 0; }
+.reading-pair h2 { font: 400 1.5rem/1.35 var(--font-serif); margin-block: 0 .5rem; }
 .reading-pair > header { grid-column: 1 / -1; }
 .reading-pair > header > :last-child { margin-block-end: 0; }
 .reading-pair:has(> header) { row-gap: .9rem; }
@@ -3150,11 +3229,35 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 .skip-reading:focus { transform: none; }
 .toc-jump { display: none; }
 @media screen {
-  .has-toc:not(.toc-side) .toc-jump { display: inline-flex; align-items: center; gap: .125rem; flex: none; white-space: nowrap; position: relative; color: var(--hero-text); font-weight: 550; font-size: .85rem; padding-inline: .25rem; min-height: 2.75rem; border-radius: var(--radius-sm); }
-  .toc-jump:hover { background: var(--ink-4); }
-  .toc-jump select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  .toc-jump:focus-within { outline: 2px solid var(--color-ring); outline-offset: -2px; }
+  .has-toc:not(.toc-side) .toc-jump {
+    display: inline-flex; align-items: center; gap: .125rem; flex: none; min-height: 2.75rem; padding: 0 .5rem;
+    border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--hero-text);
+    font: 550 .85rem/1.5 var(--font-sans); white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  }
+  .toc-jump[aria-expanded="true"] { background: var(--ink-8); }
+  .toc-jump[aria-expanded="true"] .lucide { rotate: 180deg; }
+  .toc-jump:focus-visible { outline-offset: -2px; }
+  /* 位置由脚本按页眉底边和操作区右缘给出。 */
+  .toc-menu {
+    position: fixed; inset: auto; margin: 0; padding: .375rem;
+    width: min(22rem, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 5rem);
+    overflow-y: auto; overscroll-behavior: contain;
+    border: 1px solid var(--ink-22); border-radius: var(--radius); background: var(--color-background); color: var(--color-foreground);
+  }
+  @media (max-width: 40rem) { .toc-menu { width: calc(100vw - 2 * var(--gutter)); } }
+  .toc-menu a {
+    display: flex; align-items: center; min-height: 2.75rem; padding: .5rem .75rem; border-radius: var(--radius-sm);
+    color: inherit; font: 500 .9rem/1.45 var(--font-sans); text-decoration: none; overflow-wrap: anywhere;
+  }
+  .toc-menu a[data-level="3"] { padding-inline-start: 1.75rem; color: var(--color-muted-foreground); font-weight: 400; }
+  .toc-menu a[aria-current] { background: var(--ink-8); color: var(--color-foreground); font-weight: 600; }
+  .toc-menu a:focus-visible { outline-offset: -2px; }
+  /* 标题只是跳转落点，不可操作，不留焦点框。 */
+  main :is(h2, h3)[tabindex="-1"]:focus { outline: none; }
   tr[data-find-miss], tr[data-preview-miss] { display: none; }
+}
+@media screen and (hover: hover) {
+  .toc-jump:not([aria-expanded="true"]):hover, .toc-menu a:not([aria-current]):hover { background: var(--ink-4); }
 }
 .row-toggle {
   display: flex; align-items: center; justify-content: center; gap: .7rem;
@@ -3254,11 +3357,12 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 :is(.smh-evidence, .reading-sample) { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
 :is(.smh-evidence, .reading-sample) > figcaption {
   display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .7rem;
-  margin: 0; padding: .45rem .75rem; background: var(--color-card); border-block-end: 1px solid var(--color-border);
+  margin: 0; padding: .625rem .75rem; background: var(--color-card); border-block-end: 1px solid var(--color-border);
   text-transform: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; overflow-wrap: anywhere;
 }
 .smh-evidence-name, .reading-sample figcaption b { flex: 1 1 14ch; color: var(--color-foreground); font: 550 .84rem/1.45 var(--font-mono); }
 .smh-evidence-rev, .reading-sample figcaption small { order: 1; flex-basis: 100%; color: var(--color-muted-foreground); font: 400 .74rem/1.45 var(--font-mono); }
+:is(.smh-evidence, .reading-sample) + :is(.smh-evidence, .reading-sample) { margin-block-start: 1.25rem; }
 :is(.smh-evidence, .reading-sample) > pre { min-width: 0; margin: 0; border: 0; background: transparent; }
 .smh-diff :is(.smh-diff-hunk,.smh-diff-add,.smh-diff-del) { display: inline-block; min-width: 100%; vertical-align: top; }
 .smh-diff .smh-diff-hunk { color: var(--ink-70); background: var(--ink-8); }
@@ -3267,7 +3371,7 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   .btn, .btn[data-size], .theme-switch .btn[data-theme-set], .code-tools .btn,
   .tabs [role="tab"], .dropdown-menu [role="menuitem"], .field > label:has(> input:is([type="checkbox"],[type="radio"])),
   input[type="range"] { min-height: 2.75rem; }
-  .btn[data-size^="icon"], .theme-switch .btn[data-theme-set], .code-tools .btn { min-width: 2.75rem; }
+  .btn[data-size^="icon"], .theme-switch .btn[data-theme-set] { min-width: 2.75rem; }
   /* 3 个相邻的 44px 触控框，外侧两个向页眉留白延伸；可见边框和图标仍按桌面间距排。 */
   .theme-switch {
     gap: 0;
@@ -3285,10 +3389,9 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   table.sortable [aria-sort] { height: 2.75rem; }
   .chrome-inner { gap: .375rem; }
   .page-chrome .chrome-actions { gap: .25rem; }
-  /* 窄目录的 10.5rem 放不下四个触控按钮，只让页眉标题提前省略。 */
-  body.toc-compact.toc-side .chrome-title { margin-inline-end: 2rem; }
-  body.toc-compact.toc-side .chrome-actions { width: max-content; justify-self: end; }
   .toc-link { padding-block: .75rem; }
+  /* 点击区放大后，图标仍靠近标题栏右缘，标题栏也不跟着变高。 */
+  figcaption > .code-tools { margin-block: -.5rem; margin-inline-end: -.5rem; gap: 0; }
 }
 @media screen and (max-width: 22rem) {
   .has-toc .chrome-title { font-size: 0; }
@@ -3300,9 +3403,14 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
   .skip-reading, .row-finder, .row-toggle, :is(.smh-evidence, .reading-sample) .code-tools { display:none; }
   .reading-sample mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .reading-pair { display: block; } .reading-pair > * + * { margin-block-start: .5rem; }
-  .smh-evidence > figcaption { break-after: avoid; }
+  .smh-evidence > figcaption { break-inside: avoid; break-after: avoid; }
   .smh-evidence pre, .smh-evidence code, .table-container { overflow: visible; }
   table[data-find-rows] :is(th, td), .table-container .table code { overflow-wrap: anywhere; white-space: normal; word-break: normal; }
+  /* 长标识符仍逐字折行以免被裁掉，短值保持完整。列太多时（data-dense）全部退回折行。 */
+  table:not([data-dense]) [data-short], table:not([data-dense]) [data-short] code { overflow-wrap: normal; }
+  table:not([data-dense]) thead [data-short] { word-break: keep-all; }
+  table:not([data-dense]) tbody [data-short], table:not([data-dense]) tbody [data-short] code { white-space: nowrap; }
+  .table[data-dense] tbody [data-short] { white-space: normal; }
 }
     </style>
   <style>
@@ -3343,6 +3451,8 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 .smh-board>.lane{min-width:0;display:flex;flex-direction:column;gap:.5rem;padding:.75rem;border-radius:var(--radius-lg);background:var(--tone-surface,var(--color-card))}
 .lane[data-tone]{background:var(--tone-surface)}
 .smh-board>.lane>h3{margin:0 0 .15rem;font-size:.9rem}
+/* 列底色就是 --tone-surface，列标签再用同色会融进去 */
+.lane[data-tone]>h3>.badge[data-tone]{background:color-mix(in oklab,var(--tone) 34%,var(--color-card));color:var(--color-foreground)}
 .lane>.card h4{margin:0;font-size:.9rem;line-height:1.35}
 .lane>.card p{margin:.25rem 0 0;font-size:.8rem;line-height:1.5;color:var(--color-muted-foreground)}
 .lane>.card .smh-k{font-size:.72rem;color:var(--tone-ink,var(--hero-text))}
@@ -3353,7 +3463,8 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 /* 堆叠条 + 图例：段宽 --w，段色 data-tone；段内标签只写数字，窄于 5rem 的段自动隐藏标签，全称和占比写在 .smh-legend */
 .smh-stack{display:flex;gap:2px;height:2rem;border-radius:6px;overflow:hidden;margin-block:.5rem}
 .smh-stack>i{flex:0 1 var(--w);min-width:3px;display:flex;align-items:center;padding-inline:.5rem;overflow:hidden;font-style:normal;background:var(--tone,var(--ink-45));container-type:inline-size}
-.smh-stack b{font:600 .75rem var(--font-mono);color:var(--ink-fixed);white-space:nowrap}
+/* 段色都是中等明度，纯黑才能让八种颜色都到 4.5:1 */
+.smh-stack b{font:600 .75rem var(--font-mono);color:#000;white-space:nowrap}
 /* clay 段是正文墨色，标签改用纸色反白；暗色下 clay 是象牙色，纸色同样反过来 */
 .smh-stack>[data-tone="clay"] b{color:var(--paper)}
 @container (max-width:5rem){.smh-stack b{display:none}}
@@ -3387,6 +3498,8 @@ body:not([data-recipe]) #doc > section:first-child > .lede {
 .field>label>input[type="checkbox"]:not([role="switch"]):focus-visible{outline:2px solid var(--color-ring);outline-offset:2px}
 .field>label:has(>input[type="checkbox"]:not([role="switch"]):checked){color:var(--color-muted-foreground)}
 @media (prefers-reduced-motion:reduce){.field>label>input[type="checkbox"]:not([role="switch"]),.field>label>input[type="checkbox"]:not([role="switch"])::after{transition:none}}
+/* 深底浅字的部件打印时必须带底色，否则只剩看不清的浅色字 */
+@media print{.card[data-variant="ink"],.btn:not([data-variant]),.btn[data-variant="destructive"],.prototype-stage,.motion-stage,.request-path>*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 /* 打印：条形和色块是数据本身，和 progress 一样强制印底色；看板列底色是装饰，照常省掉 */
 @media print{.fig-scroll>svg{min-width:0}.smh-board{grid-template-columns:repeat(2,minmax(0,1fr))}.smh-bars i,.smh-stack>i,.smh-tracks .t>i,.smh-legend>span::before,.field>label>input[type="checkbox"]:checked{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 /* Opt-in article layout. Keep long prose on a reading measure; let evidence use the full page. */
@@ -3432,7 +3545,7 @@ body.editorial #doc > section > .eyebrow {
     margin-block-start: clamp(2.75rem,5.6vw,5rem);
     padding-block-start: clamp(1.5rem,3vw,2.65rem); border-block-start: 1px solid var(--color-border);
   }
-  body.editorial.toc-side .layout {
+  body.editorial.toc-side :is(.chrome-inner, .layout) {
     grid-template-columns: minmax(calc(var(--toc-w) + var(--toc-gap)),1fr) minmax(0,var(--page)) minmax(0,1fr);
   }
   body.editorial.toc-side #doc { grid-area: 1 / 2; }
@@ -3483,9 +3596,8 @@ body.editorial #doc > section > .eyebrow {
   --meta-size: 0.75rem;
   --meta-leading: 1.55;
   --chart-radius: var(--container-chart-radius);
-  --chart-gap: 2rem;
   --chart-pad: 1rem;
-  --chart-meta-size: 0.6667rem;
+  --chart-meta-size: 0.75rem;
   --chart-meta-leading: 1.5;
   --chart-meta-track: 0.03em;
   --chart-guide: var(--color-border);
@@ -3527,7 +3639,36 @@ main :is(p, li, blockquote, figcaption) {
 main :is(.eyebrow, .lede, .src, .reading-note, .badge, .btn, .table, .row-finder, .method-rail, .toc, .smh-k, .smh-legend, .fig-title, .fig-sub, .fig-id, .fig-src, .fig-hint, .fig-status, .code-tools) {
   font-family: var(--font-sans);
 }
-/* Headings keep the project's serif title system (h1/h2 serif, h3 sans) defined above. */
+/* 界面里的说明跟随控件的字体和字号，不用正文衬线。 */
+main :is(.breadcrumb, .method-rail, .popover, dialog, .empty) :is(p:not(.eyebrow, .src), li) {
+  font-family: var(--font-sans);
+  font-size: inherit;
+}
+main :is(.popover [data-popover], dialog) { font-size: .9375rem; }
+.popover [data-popover] { padding: .75rem .875rem; }
+:is(.popover [data-popover], dialog > section, .empty) > :first-child { margin-block-start: 0; }
+:is(.popover [data-popover], dialog > section, .empty) > :last-child { margin-block-end: 0; }
+dialog > header > :is(h2, h3, h4) { margin: 0; }
+/* 下拉框的箭头和选项列表也用底板样式。不支持的浏览器保留系统外观。 */
+@supports (appearance: base-select) {
+  select:not([multiple], [size]), select:not([multiple], [size])::picker(select) { appearance: base-select; }
+  select:not([multiple], [size]) { align-items: center; cursor: pointer; }
+  select::picker-icon {
+    content: ""; flex: none; width: .5rem; height: .5rem; margin-inline: auto .15rem;
+    border: solid var(--color-muted-foreground); border-width: 0 1.5px 1.5px 0; transform: translateY(-.12rem) rotate(45deg);
+  }
+  select:open::picker-icon { transform: translateY(.12rem) rotate(225deg); }
+  select::picker(select) {
+    margin-block: .25rem; padding: .375rem; border: 1px solid var(--ink-22); border-radius: var(--radius);
+    max-block-size: min(20rem, 44dvh); position-try-order: normal; /* 优先向下展开，放不下才向上 */
+    background: var(--color-background); color: var(--color-foreground);
+  }
+  select option { min-height: 2.25rem; padding: .4rem .625rem; border-radius: var(--radius-sm); font-size: .9375rem; }
+  select option::checkmark { order: 1; margin-inline-start: auto; }
+  select option:is(:hover, :focus-visible) { background: var(--ink-8); }
+  select option:checked { font-weight: 600; }
+}
+/* h1/h2 use the serif in every layout (regular weight, medium in .editorial). h3 and smaller use the sans outside .editorial. Sizes live with each layout above. */
 main :is(h1, h2, h3, h4) {
   color: var(--color-foreground);
 }
@@ -3566,6 +3707,21 @@ main > section:first-child > .lede {
 .btn[data-variant="outline"] {
   border-color: var(--color-border);
   background: transparent;
+}
+.btn[aria-pressed="true"] {
+  border-color: var(--ink-45);
+  background: var(--ink-14);
+}
+.btn[data-size="lg"] {
+  padding-inline: 2rem;
+}
+.input-group > .btn:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.input-group > .btn:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 .btn[data-size="sm"] {
   min-height: 1.75rem;
@@ -3618,10 +3774,6 @@ main > section:first-child > .lede {
 .read-progress {
   background: var(--hero);
 }
-.hl {
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-}
 :not(pre) > code {
   border-radius: .25rem;
   background: var(--color-secondary);
@@ -3638,7 +3790,6 @@ main > section:first-child > .lede {
   background: transparent;
 }
 .fig-box {
-  margin-block: var(--chart-gap);
   padding: var(--chart-pad);
 }
 .fig-title {
@@ -3763,8 +3914,7 @@ main > section:first-child > .lede {
     min-height: 2.75rem;
   }
   .btn[data-size^="icon"],
-  .theme-switch .btn[data-theme-set],
-  .code-tools .btn {
+  .theme-switch .btn[data-theme-set] {
     min-width: 2.75rem;
   }
 }
@@ -4420,12 +4570,13 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
   function attachCopy(button, name, getText) {
     const icons = button.querySelectorAll("svg, i");
     const original = button.textContent;
+    const label = button.getAttribute("aria-label");
     let timer;
     function feedback(done) {
       if (icons.length === 2) {
         icons[0].toggleAttribute("hidden", done);
         icons[1].toggleAttribute("hidden", !done);
-        button.setAttribute("aria-label", done ? "Markdown 已复制" : "复制为 Markdown");
+        button.setAttribute("aria-label", done ? name + " 已复制" : label);
       } else {
         button.textContent = done ? "已复制" : original;
       }
@@ -4443,15 +4594,20 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
 
   document.querySelectorAll("[data-copy-md]").forEach(btn => attachCopy(btn, "Markdown", toMarkdown));
 
-  function mk(label, title) {
+  function mk(label, icons) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "btn";
     b.setAttribute("data-variant", "outline");
-    b.title = title;
-    b.textContent = label;
+    b.setAttribute("data-size", "icon-sm");
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.innerHTML = icons.map((paths, i) => `<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${i ? " hidden" : ""}>${paths}</svg>`).join("");
     return b;
   }
+  const WRAP = '<path d="M3 6h18M3 12h15a3 3 0 1 1 0 6h-4M3 18h7"/><path d="m16 16-2 2 2 2"/>';
+  const COPY = '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>';
+  const DONE = '<path d="M20 6 9 17l-5-5"/>';
   document.querySelectorAll("pre > code").forEach(function (code) {
     var pre = code.parentNode;
     if (pre.querySelector(".code-tools")) return;
@@ -4460,7 +4616,7 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
     bar.className = "code-tools";
     bar.setAttribute("data-md-skip", "");
     if (!sample) {
-      var wrap = mk("换行", "切换自动换行");
+      var wrap = mk("自动换行", [WRAP]);
       wrap.setAttribute("aria-pressed", String(pre.dataset.wrap === "on"));
       wrap.addEventListener("click", function () {
         var on = pre.dataset.wrap !== "on";
@@ -4469,7 +4625,7 @@ document.querySelectorAll('.dropdown-menu [role="menu"][popover]').forEach(menu 
       });
       bar.appendChild(wrap);
     }
-    var copy = mk("复制", "复制代码");
+    var copy = mk("复制代码", [COPY, DONE]);
     attachCopy(copy, "代码", () => code.closest(".smh-evidence") ? code.textContent : code.textContent.replace(/\n$/, ""));
     bar.appendChild(copy);
     var caption = pre.closest(".smh-evidence, .reading-sample")?.querySelector("figcaption");
@@ -4670,7 +4826,9 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
   document.body.classList.add("has-toc");
 
   var chrome = document.querySelector(".page-chrome");
-  var bar = null;
+  var bar = null,
+    menu = null,
+    placeMenu;
   if (chrome) {
     bar = document.createElement("div");
     bar.className = "read-progress";
@@ -4678,25 +4836,73 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
     bar.setAttribute("data-md-skip", "");
     chrome.appendChild(bar);
     var actions = chrome.querySelector(".chrome-actions");
-    if (actions) {
-      var label = document.createElement("label"), jump = document.createElement("select");
-      label.className = "toc-jump";
-      label.innerHTML = '目录<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-      jump.setAttribute("aria-label", "跳到章节");
-      jump.add(new Option("跳到章节", ""));
-      headings.forEach(function (h) {
-        jump.add(new Option((h.tagName === "H3" ? "　" : "") + h.textContent.trim(), h.id));
+    if (actions && "popover" in HTMLElement.prototype) buildMenu(actions);
+  }
+
+  /* 放不下侧栏目录时的章节菜单。开合、点外部关闭、Escape 和焦点返回交给原生 popover。 */
+  function buildMenu(actions) {
+    var jump = document.createElement("button");
+    jump.type = "button";
+    jump.className = "toc-jump";
+    jump.innerHTML = '目录<svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    jump.setAttribute("popovertarget", "toc-menu");
+    jump.setAttribute("aria-expanded", "false");
+    menu = document.createElement("nav");
+    menu.id = "toc-menu";
+    menu.className = "toc-menu";
+    menu.setAttribute("popover", "");
+    menu.setAttribute("aria-label", "跳到章节");
+    var links = headings.map(function (h) {
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent.trim();
+      a.dataset.level = h.tagName.slice(1);
+      menu.appendChild(a);
+      return a;
+    });
+    placeMenu = function () {
+      menu.style.top = chrome.getBoundingClientRect().bottom + 4 + "px";
+      menu.style.right = document.documentElement.clientWidth - actions.getBoundingClientRect().right + "px";
+    };
+    menu.addEventListener("beforetoggle", function (e) {
+      if (e.newState !== "open") return;
+      placeMenu();
+      var id = locate();
+      links.forEach(function (a, i) {
+        if (headings[i].id === id) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
       });
-      jump.onchange = function () {
-        var h = document.getElementById(jump.value);
-        if (!h) return;
-        for (var p = h.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
-        location.hash = encodeURIComponent(h.id);
-        if (!h.hasAttribute("tabindex")) h.tabIndex = -1;
-        h.focus({preventScroll:true}); h.scrollIntoView({block:"start"}); jump.selectedIndex = 0;
-      };
-      label.appendChild(jump); actions.prepend(label);
-    }
+    });
+    menu.addEventListener("toggle", function (e) {
+      var open = e.newState === "open";
+      jump.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      var current = menu.querySelector("[aria-current]") || links[0];
+      menu.scrollTop = current.offsetTop - menu.clientHeight / 2;
+      current.focus({ preventScroll: true });
+    });
+    menu.addEventListener("keydown", function (e) {
+      var i = links.indexOf(document.activeElement);
+      var next = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: links.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      links[(next + links.length) % links.length].focus();
+    });
+    menu.addEventListener("focusout", function (e) {
+      if (e.relatedTarget && e.relatedTarget !== jump && !menu.contains(e.relatedTarget)) menu.hidePopover();
+    });
+    menu.addEventListener("click", function (e) {
+      var h = headings[links.indexOf(e.target.closest("a"))];
+      if (!h || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      menu.hidePopover();
+      for (var p = h.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+      location.hash = encodeURIComponent(h.id);
+      if (!h.hasAttribute("tabindex")) h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+      h.scrollIntoView({ block: "start" });
+    });
+    actions.prepend(jump, menu);
   }
 
   var side = false,
@@ -4836,28 +5042,31 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
       });
   }
 
+  /* 当前读到哪一节：侧栏目录和窄屏菜单共用 */
+  function locate() {
+    if (!geom) measure();
+    var items = geom;
+    if (!items.length || scrollY < 1) return null; /* 页顶：无激活项 */
+    if (
+      Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
+    )
+      return items[items.length - 1].id; /* 页底：激活最后一项 */
+    var active = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].top > scrollY + items[i].sm + 4) break;
+      active = items[i].id;
+    }
+    return active;
+  }
+
   function setActive() {
     if (!side) return;
     if (skipOnce) {
       skipOnce = false;
       return;
     }
-    if (!geom) measure();
-    var items = geom;
-    if (!items.length) return activate(null);
-    if (scrollY < 1) return activate(null); /* 页顶：无激活项 */
-    if (
-      Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
-    )
-      return activate(
-        "#" + items[items.length - 1].id
-      ); /* 页底：激活最后一项 */
-    var active = null;
-    for (var i = 0; i < items.length; i++) {
-      if (items[i].top > scrollY + items[i].sm + 4) break;
-      active = items[i].id;
-    }
-    activate(active ? "#" + active : null);
+    var id = locate();
+    activate(id ? "#" + id : null);
   }
 
   /* 阅读进度：读到 #doc 底边算 100%，直接赋值、不带过渡 */
@@ -4901,6 +5110,7 @@ h3 收在所属 h2 下面，只展开当前节和键盘焦点所在的组。
     layout();
     update();
     place(false);
+    if (menu && menu.matches(":popover-open")) side ? menu.hidePopover() : placeMenu();
   });
   if (window.ResizeObserver) {
     new ResizeObserver(function () { geom = null; update(); }).observe(doc);
@@ -5083,13 +5293,32 @@ document.querySelectorAll('table[data-compare-max]').forEach(function (table) {
       shape('line', {class: 'smh-trend-reference', x1: 0, x2: 100, y1: y, y2: y}, svg);
     }
     const periods = document.createElement('div'); periods.className = 'smh-trend-x';
-    const ticks = [groups[0]];
-    if (groups.length > 2 && groups.length % 2 === 1) ticks.push(groups[(groups.length - 1) / 2]);
-    ticks.push(latest);
-    for (const group of ticks) {
-      const tick = document.createElement('span'); tick.textContent = group.name; periods.append(tick);
+    const last = groups.length - 1;
+    const ticks = groups.map((group, i) => {
+      const tick = document.createElement('span'); tick.textContent = group.name;
+      tick.style.setProperty('--at', i / last); return tick;
+    });
+    // 首尾必留，中间按固定间隔取，每个日期落在自己的数据点下。宽度封顶在 A4 可用宽内，打印时不会挤到一起。
+    function fitTicks() {
+      const width = Math.min(periods.clientWidth, 600);
+      if (!width) return;
+      ticks.forEach(tick => tick.setAttribute('data-mid', ''));
+      periods.replaceChildren(...ticks);
+      const sizes = ticks.map(tick => tick.offsetWidth);
+      const start = i => i === 0 ? 0 : i === last ? width - sizes[i] : width * i / last - sizes[i] / 2;
+      const clear = (a, b) => start(b) - start(a) - sizes[a] >= 8;
+      let shown;
+      for (let step = 1; step <= last; step++) {
+        shown = ticks.map((_, i) => i).filter(i => i % step === 0 && i < last && (i === 0 || clear(i, last)));
+        shown.push(last);
+        if (shown.every((i, n) => n === 0 || clear(shown[n - 1], i))) break;
+      }
+      ticks[0].removeAttribute('data-mid'); ticks[last].removeAttribute('data-mid');
+      periods.replaceChildren(...shown.map(i => ticks[i]));
     }
     graphic.append(axis, svg, periods); plot.append(legend, graphic);
+    fitTicks();
+    if (window.ResizeObserver) new ResizeObserver(fitTicks).observe(periods);
   }
 });
 /* 默认只在屏幕上隐藏未命中行。显式勾选摘录才同时限制打印和 Markdown。 */
@@ -5218,9 +5447,27 @@ function bindRowFinder(table) {
       });
     });
   }
+  /* 标出不该从中间折断的短值。表头按词判断，汉字按两个字符计。
+     同时估算纸上所需宽度，A4 放不下时标 data-dense，宁可折行也不裁掉最右列。 */
+  function markShortValues(root) {
+    root.querySelectorAll(".table, table[data-find-rows], table.sortable").forEach(table => {
+      const widths = [];
+      for (const row of table.rows) for (const cell of row.cells) {
+        const text = cell.textContent.trim();
+        const inHead = row.parentElement === table.tHead;
+        const size = Math.max(...text.split(/\s+/).map(word => word.replace(/[\u2e80-\uffff]/g, "xx").length));
+        const short = size > 0 && size <= 16 && (inHead || !/[\s\u2e80-\uffff]/.test(text));
+        cell.toggleAttribute("data-short", short);
+        widths[cell.cellIndex] = Math.max(widths[cell.cellIndex] || 0, short ? size * 8.5 + 24 : text ? 120 : 24);
+      }
+      table.toggleAttribute("data-dense", widths.reduce((sum, width) => sum + (width || 0), 0) > 700);
+    });
+  }
+  addEventListener("beforeprint", () => markShortValues(document));
   // 可在替换视图后重新扫描；已绑定表格的行索引与监听器仍归原节点所有。
   const bound = new WeakSet();
   window.showMeTables = function (root) {
+    markShortValues(root);
     root.querySelectorAll("table[data-find-rows], table.sortable").forEach(table => {
       if (bound.has(table)) return;
       if (table.hasAttribute("data-find-rows")) bindRowFinder(table);
